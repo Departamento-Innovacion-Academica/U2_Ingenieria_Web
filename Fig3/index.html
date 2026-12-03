@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Esquema OpenAPI / JSON Schema (fuente única)</title>
+  <!-- Carga de la tipografía Poppins desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Reinicio global y aplicación uniforme de Poppins */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #ffffff;
+      padding: 20px;
+    }
+
+    /* Tarjeta contenedora principal */
+    .diagrama-contenedor {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      background-color: #f4f4f4;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 62px 26px 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    /* Barra superior con instrucción flotante y botón de repetición */
+    .barra-superior {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .instruccion-flotante {
+      pointer-events: auto;
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-left: 3.5px solid #3c1374;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(60, 19, 116, 0.08);
+      animation: floatInstruction 3.2s ease-in-out infinite;
+    }
+
+    .instruccion-flotante strong {
+      color: #3c1374;
+      font-weight: 700;
+    }
+
+    .instruccion-icono {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      background-color: #ede9fe;
+      color: #3c1374;
+      border-radius: 50%;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    @keyframes floatInstruction {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-3px);
+      }
+    }
+
+    .btn-replay {
+      pointer-events: auto;
+      background-color: #ffffff;
+      color: #3c1374;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-replay:hover {
+      background-color: #3c1374;
+      color: #ffffff;
+      border-color: #3c1374;
+    }
+
+    .btn-replay:active {
+      transform: scale(0.96);
+    }
+
+    /* Lienzo SVG responsivo */
+    .svg-openapi {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Animaciones de entrada secuencial con zoom leve y suave */
+    .nodo-animado {
+      opacity: 0;
+      cursor: default;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: zoomNodeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.1s) forwards;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+    }
+
+    .nodo-animado:hover {
+      transform: scale(1.028);
+      filter: drop-shadow(0 6px 14px rgba(60, 19, 116, 0.14));
+    }
+
+    .conector-animado {
+      opacity: 0;
+      animation: fadeConnectorIn 0.45s ease-out var(--delay, 0.3s) forwards;
+    }
+
+    @keyframes zoomNodeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeConnectorIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .diagrama-contenedor {
+        padding-top: 86px;
+      }
+      .barra-superior {
+        flex-direction: column-reverse;
+        align-items: flex-end;
+        gap: 6px;
+      }
+      .instruccion-flotante {
+        align-self: stretch;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="diagrama-contenedor" role="img" aria-label="Diagrama de fuente única de verdad con Esquema OpenAPI o JSON Schema y sus artefactos generados automáticamente">
+    <!-- Barra superior con instrucción flotante y botón de repetición -->
+    <div class="barra-superior">
+      <div class="instruccion-flotante" role="status" aria-live="polite">
+        <span class="instruccion-icono" aria-hidden="true">i</span>
+        <span>Haga clic sobre el botón <strong>'Repetir animación'</strong> para visualizar nuevamente el flujo de generación.</span>
+      </div>
+
+      <button class="btn-replay" id="btnReplay" title="Volver a reproducir la animación">
+        ↻ Repetir animación
+      </button>
+    </div>
+
+    <div id="contenidoAnimado">
+      <svg class="svg-openapi" viewBox="0 0 1100 430" xmlns="http://www.w3.org/2000/svg">
+        
+        <!-- =========================================================
+             1. NODO PRINCIPAL IZQUIERDO: ESQUEMA OPENAPI / JSON SCHEMA
+             ========================================================= -->
+        <g class="nodo-animado" style="--delay: 0.12s">
+          <rect x="20" y="132" width="368" height="134" rx="14" fill="#e6ddf8" stroke="#3c1374" stroke-width="2.5" />
+          
+          <!-- Icono documento con llaves {} -->
+          <g transform="translate(52, 161)">
+            <path d="M 5,0 L 42,0 L 60,18 L 60,74 A 5,5 0 0 1 55,79 L 5,79 A 5,5 0 0 1 0,74 L 0,5 A 5,5 0 0 1 5,0 Z"
+                  fill="none" stroke="#3c1374" stroke-width="3.6" stroke-linejoin="round" />
+            <path d="M 42,0 L 42,15 A 3,3 0 0 0 45,18 L 60,18"
+                  fill="none" stroke="#3c1374" stroke-width="3.6" stroke-linejoin="round" />
+            <!-- Llave izquierda { -->
+            <path d="M 24,33 C 19,33 19,36 19,40 L 19,43 C 19,45 17,46 15,46 C 17,46 19,47 19,49 L 19,52 C 19,56 19,59 24,59"
+                  fill="none" stroke="#3c1374" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Llave derecha } -->
+            <path d="M 36,33 C 41,33 41,36 41,40 L 41,43 C 41,45 43,46 45,46 C 43,46 41,47 41,49 L 41,52 C 41,56 41,59 36,59"
+                  fill="none" stroke="#3c1374" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+
+          <!-- Textos del nodo principal -->
+          <text x="134" y="182" text-anchor="start" fill="#230b47" font-size="18.5" font-weight="700">
+            Esquema OpenAPI /
+          </text>
+          <text x="134" y="207" text-anchor="start" fill="#230b47" font-size="18.5" font-weight="700">
+            JSON Schema
+          </text>
+          <text x="134" y="232" text-anchor="start" fill="#230b47" font-size="16" font-weight="400">
+            (fuente única)
+          </text>
+        </g>
+
+        <!-- =========================================================
+             2. INDICADOR INFERIOR: ÚNICO PUNTO DE EDICIÓN MANUAL
+             ========================================================= -->
+        <g class="nodo-animado" style="--delay: 0.34s">
+          <!-- Línea punteada vertical -->
+          <line x1="204" y1="266" x2="204" y2="306" stroke="#3c1374" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" />
+          
+          <!-- Icono candado cerrado -->
+          <g transform="translate(186, 315)">
+            <!-- Arco del candado -->
+            <path d="M 8,19 L 8,12 A 10,10 0 0 1 28,12 L 28,19"
+                  fill="none" stroke="#3c1374" stroke-width="4" stroke-linecap="round" />
+            <!-- Cuerpo del candado -->
+            <rect x="3" y="19" width="30" height="24" rx="5" fill="#3c1374" />
+            <!-- Cerradura interna -->
+            <circle cx="18" cy="29" r="2.6" fill="#f4f4f4" />
+            <line x1="18" y1="30" x2="18" y2="36" stroke="#f4f4f4" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+
+          <!-- Etiqueta inferior -->
+          <text x="204" y="384" text-anchor="middle" fill="#230b47" font-size="15.5" font-weight="700">
+            Único punto de
+          </text>
+          <text x="204" y="405" text-anchor="middle" fill="#230b47" font-size="15.5" font-weight="700">
+            edición manual
+          </text>
+        </g>
+
+        <!-- =========================================================
+             3. FLECHAS DE GENERACIÓN AUTOMÁTICA
+             ========================================================= -->
+        <!-- Flecha 1 (Superior inclinada hacia arriba) -->
+        <g class="conector-animado" style="--delay: 0.52s">
+          <line x1="388" y1="147" x2="672" y2="68" stroke="#3c1374" stroke-width="3.2" stroke-linecap="round" />
+          <polygon points="681,65.5 667,61.5 671.5,76.5" fill="#3c1374" />
+          <text x="526" y="96" text-anchor="middle" fill="#230b47" font-size="13.5" font-weight="700" transform="rotate(-15.5, 526, 96)">
+            generación automática
+          </text>
+        </g>
+
+        <!-- Flecha 2 (Central horizontal) -->
+        <g class="conector-animado" style="--delay: 0.72s">
+          <line x1="388" y1="199" x2="672" y2="199" stroke="#3c1374" stroke-width="3.2" stroke-linecap="round" />
+          <polygon points="681,199 669,191.5 669,206.5" fill="#3c1374" />
+          <text x="534" y="188" text-anchor="middle" fill="#230b47" font-size="13.5" font-weight="700">
+            generación automática
+          </text>
+        </g>
+
+        <!-- Flecha 3 (Inferior inclinada hacia abajo) -->
+        <g class="conector-animado" style="--delay: 0.92s">
+          <line x1="388" y1="251" x2="672" y2="330" stroke="#3c1374" stroke-width="3.2" stroke-linecap="round" />
+          <polygon points="681,332.5 671.5,321.5 667,336.5" fill="#3c1374" />
+          <text x="526" y="278" text-anchor="middle" fill="#230b47" font-size="13.5" font-weight="700" transform="rotate(15.5, 526, 278)">
+            generación automática
+          </text>
+        </g>
+
+        <!-- =========================================================
+             4. TARJETA DERECHA 1: DOCUMENTACIÓN INTERACTIVA
+             ========================================================= -->
+        <g class="nodo-animado" style="--delay: 0.64s">
+          <rect x="683" y="18" width="396" height="98" rx="14" fill="#e6ddf8" stroke="#3c1374" stroke-width="2.5" />
+          
+          <!-- Icono documento con líneas -->
+          <g transform="translate(715, 36)">
+            <path d="M 4,0 L 32,0 L 46,14 L 46,58 A 4,4 0 0 1 42,62 L 4,62 A 4,4 0 0 1 0,58 L 0,4 A 4,4 0 0 1 4,0 Z"
+                  fill="none" stroke="#3c1374" stroke-width="3.4" stroke-linejoin="round" />
+            <path d="M 32,0 L 32,12 A 2,2 0 0 0 34,14 L 46,14"
+                  fill="none" stroke="#3c1374" stroke-width="3.4" stroke-linejoin="round" />
+            <line x1="12" y1="26" x2="34" y2="26" stroke="#3c1374" stroke-width="3.4" stroke-linecap="round" />
+            <line x1="12" y1="38" x2="34" y2="38" stroke="#3c1374" stroke-width="3.4" stroke-linecap="round" />
+            <line x1="12" y1="50" x2="25" y2="50" stroke="#3c1374" stroke-width="3.4" stroke-linecap="round" />
+          </g>
+
+          <text x="794" y="61" text-anchor="start" fill="#230b47" font-size="18" font-weight="700">
+            Documentación interactiva
+          </text>
+          <text x="794" y="86" text-anchor="start" fill="#230b47" font-size="18" font-weight="700">
+            para desarrolladores
+          </text>
+        </g>
+
+        <!-- =========================================================
+             5. TARJETA DERECHA 2: CLIENTE TIPADO GENERADO
+             ========================================================= -->
+        <g class="nodo-animado" style="--delay: 0.84s">
+          <rect x="683" y="150" width="396" height="98" rx="14" fill="#e6ddf8" stroke="#3c1374" stroke-width="2.5" />
+          
+          <!-- Icono código </> -->
+          <g transform="translate(708, 179)" fill="none" stroke="#3c1374" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16,8 2,20 16,32" />
+            <line x1="34" y1="4" x2="24" y2="36" />
+            <polyline points="42,8 56,20 42,32" />
+          </g>
+
+          <text x="794" y="193" text-anchor="start" fill="#230b47" font-size="18" font-weight="700">
+            Cliente tipado generado
+          </text>
+          <text x="794" y="218" text-anchor="start" fill="#230b47" font-size="16" font-weight="400">
+            (TypeScript, C#, etc.)
+          </text>
+        </g>
+
+        <!-- =========================================================
+             6. TARJETA DERECHA 3: VALIDADOR DE SOLICITUDES DEL SERVIDOR
+             ========================================================= -->
+        <g class="nodo-animado" style="--delay: 1.04s">
+          <rect x="683" y="282" width="396" height="98" rx="14" fill="#e6ddf8" stroke="#3c1374" stroke-width="2.5" />
+          
+          <!-- Icono escudo con check -->
+          <g transform="translate(713, 299)" fill="none" stroke="#3c1374" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 25,2 L 47,10 L 47,29 C 47,44 37,55 25,61 C 13,55 3,44 3,29 L 3,10 Z" />
+            <polyline points="15,31 22,38 36,23" />
+          </g>
+
+          <text x="794" y="325" text-anchor="start" fill="#230b47" font-size="18" font-weight="700">
+            Validador de solicitudes
+          </text>
+          <text x="794" y="350" text-anchor="start" fill="#230b47" font-size="18" font-weight="700">
+            del servidor
+          </text>
+        </g>
+
+      </svg>
+    </div>
+  </main>
+
+  <script>
+    const btnReplay = document.getElementById('btnReplay');
+    const contenidoAnimado = document.getElementById('contenidoAnimado');
+
+    // Reinicia las animaciones de entrada sin recargar la página
+    btnReplay.addEventListener('click', () => {
+      try {
+        contenidoAnimado.style.display = 'none';
+        void contenidoAnimado.offsetWidth; // Fuerza reflujo del DOM
+        contenidoAnimado.style.display = 'block';
+      } catch (error) {
+        console.error('Error al reiniciar la animación:', error);
+      }
+    });
+  </script>
+
+</body>
+</html>
