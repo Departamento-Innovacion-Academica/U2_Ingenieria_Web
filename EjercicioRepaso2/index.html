@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio de Repaso: Estilo REST, Monolito Modular e Idempotencia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <!-- Librería de Confeti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #004F6F; 
+            --primary-dark: #00354b; 
+            --primary-light: #e6f2f7; 
+            --accent-border: #9ec8d8;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            font-size: 17px;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #ecf3f6 0%, #d2e4ec 100%);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        #main-container {
+            width: 95%;
+            max-width: 1000px;
+            height: 870px; 
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 79, 111, 0.16);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scroll-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2.5rem 3.5rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) transparent;
+        }
+
+        .text-custom { color: var(--primary); }
+        .bg-custom { background-color: var(--primary); }
+        .border-custom { border-color: var(--primary); }
+
+        .btn-action {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 3.5rem;
+            border-radius: 99px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            display: inline-block;
+        }
+        .btn-action:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 79, 111, 0.3);
+        }
+
+        .option-card {
+            transition: all 0.2s ease;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.65);
+            cursor: pointer;
+        }
+        
+        .option-card.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .option-card.locked { pointer-events: none; }
+
+        .drop-zone-blank {
+            border: 2px dashed var(--accent-border);
+            background-color: rgba(255, 255, 255, 0.7);
+            min-height: 46px;
+            min-width: 215px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            transition: all 0.3s;
+            cursor: pointer;
+            padding: 4px 10px;
+            vertical-align: middle;
+            margin: 0 4px;
+        }
+        .drop-zone-blank.active {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .drag-item-blank {
+            background: white;
+            border: 2px solid var(--primary);
+            padding: 8px 20px;
+            border-radius: 12px;
+            cursor: grab;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 79, 111, 0.12);
+            color: #1e293b;
+            transition: all 0.2s;
+            user-select: none;
+            display: inline-block;
+        }
+        .drag-item-blank:active { cursor: grabbing; transform: scale(0.96); }
+        .selected-for-click {
+            background-color: var(--primary-light) !important;
+            border-color: var(--primary-dark) !important;
+            box-shadow: 0 0 0 3px rgba(0, 79, 111, 0.28) !important;
+        }
+        .placed-blank {
+            padding: 4px 14px;
+            box-shadow: none;
+            width: 100%;
+            text-align: center;
+        }
+
+        .circle-bar { 
+            fill: none; 
+            stroke: var(--primary); 
+            stroke-width: 10; 
+            stroke-linecap: round; 
+            transition: stroke-dashoffset 1.5s ease-out;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="main-container">
+        
+        <!-- PANTALLA INICIAL -->
+        <div id="screen-start" class="scroll-content flex flex-col items-center justify-center text-center animate__animated animate__fadeIn">
+            <span class="px-4 py-1.5 bg-[#e6f2f7] text-custom font-bold text-xs uppercase tracking-widest rounded-full mb-4">Ejercicio de Repaso</span>
+            <h1 class="text-4xl font-bold text-custom mb-3 leading-tight">Estilo REST, Monolito Modular e Idempotencia</h1>
+            <p class="text-2xl mb-5 text-slate-700 font-semibold">Ejercicios de Repaso</p>
+            <br>
+            <p class="mb-10 max-w-2xl text-slate-600 text-lg">Haga clic en el botón "COMENZAR" para iniciar el ejercicio de repaso.</p>
+            <button onclick="startQuiz()" class="btn-action text-xl shadow-lg">COMENZAR</button>
+        </div>
+
+        <!-- PANTALLA DE CUESTIONARIO -->
+        <div id="screen-quiz" class="hidden flex flex-col h-full">
+            <div class="px-14 pt-8 flex justify-between items-center z-10">
+                <span id="q-number" class="font-bold text-custom text-sm tracking-widest uppercase"></span>
+                <div class="w-48 h-2 bg-sky-100/70 rounded-full overflow-hidden backdrop-blur-sm">
+                    <div id="progress-fill" class="h-full bg-custom transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="scroll-content animate__animated animate__fadeIn" id="quiz-body">
+                <p id="q-instruction" class="text-custom font-bold italic mb-2 text-base"></p>
+                
+                <div id="question-text-container" class="mb-6 leading-relaxed text-slate-800">
+                    <h2 id="q-text" class="text-lg font-semibold leading-snug text-slate-800 border-l-4 border-[#004F6F] pl-4 py-1 bg-white/50 rounded-r-lg"></h2>
+                </div>
+
+                <!-- CONTENEDOR OPCIONES (VF / MS) -->
+                <div id="options-container" class="space-y-3"></div>
+
+                <!-- CONTENEDOR COMPLETAR FRASE -->
+                <div id="fill-container" class="hidden space-y-6">
+                    <div class="p-4 bg-white/65 border border-white rounded-2xl text-center shadow-sm">
+                        <p class="text-xs font-bold mb-3 uppercase text-slate-500 tracking-wider">Opciones para arrastrar (arrastre o haga clic para colocar en los espacios):</p>
+                        <div id="blank-bank" class="flex flex-wrap justify-center gap-3 min-h-[56px]"></div>
+                    </div>
+                    <div id="sentence-box" class="p-6 bg-white/75 border border-white rounded-2xl text-lg font-medium text-slate-800 leading-loose shadow-sm"></div>
+                </div>
+
+                <div id="warning-box" class="hidden mt-4 p-4 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-800 font-medium text-sm flex items-center justify-center animate__animated animate__shakeX">
+                    ⚠️ Por favor, responde la pregunta o completa todos los espacios antes de continuar.
+                </div>
+
+                <div id="feedback-box" class="hidden mt-6 p-5 rounded-2xl border-2 animate__animated animate__fadeInUp text-base bg-white/85 backdrop-blur-md">
+                    <p id="feedback-title" class="font-bold text-lg mb-1"></p>
+                    <div id="feedback-body" class="leading-relaxed text-slate-700"></div>
+                    <button id="btn-continue" onclick="nextStep()" class="mt-4 bg-slate-800 text-white px-8 py-2 rounded-xl hover:bg-black transition-all font-bold text-sm">Continuar</button>
+                </div>
+
+                <button id="btn-validate" onclick="validateAnswer()" class="btn-action w-full mt-6 shadow-xl text-lg">Validar Respuesta</button>
+            </div>
+        </div>
+
+        <!-- PANTALLA DE RESULTADOS -->
+        <div id="screen-results" class="hidden scroll-content flex flex-col items-center">
+            <h2 class="text-4xl font-bold mb-2 text-custom text-center">Repaso Finalizado</h2>
+            
+            <div class="flex flex-col items-center justify-center my-4">
+                <div class="relative flex items-center justify-center">
+                    <svg class="w-56 h-56 -rotate-90">
+                        <circle cx="112" cy="112" r="95" stroke="rgba(255,255,255,0.6)" stroke-width="10" fill="none"></circle>
+                        <circle id="final-circle" cx="112" cy="112" r="95" class="circle-bar" stroke-dasharray="596" stroke-dashoffset="596"></circle>
+                    </svg>
+                    <div class="absolute text-5xl font-black text-slate-800"><span id="result-percent">0</span>%</div>
+                </div>
+            </div>
+
+            <p id="result-score" class="text-xl font-bold mb-4 text-slate-700 text-center"></p>
+            <div id="result-msg" class="w-full max-w-2xl mb-6 p-5 bg-white/75 rounded-2xl italic text-slate-700 text-base text-center shadow-sm border border-white"></div>
+            
+            <button onclick="location.reload()" class="btn-action mb-8">Reiniciar Repaso</button>
+
+            <div class="w-full max-w-3xl border-t border-sky-100 pt-8 mt-4 text-left">
+                <h3 class="text-2xl font-bold text-custom mb-6 text-center">Revisión de respuestas</h3>
+                <div id="summary-cards" class="space-y-6"></div>
+            </div>
+
+            <button onclick="location.reload()" class="btn-action mt-10 mb-6">Reiniciar Repaso</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                type: "ms",
+                instruction: "Seleccione la respuesta correcta",
+                question: "1. ¿Cuál de estas opciones NO es una restricción del estilo REST según Fielding?",
+                options: [
+                    {t: "Solicitudes sin estado.", c: false},
+                    {t: "Interfaz uniforme entre cliente y servidor.", c: false},
+                    {t: "Uso obligatorio de JSON en las respuestas.", c: true},
+                    {t: "Capas intermedias como cachés.", c: false}
+                ],
+                feedback: "REST no impone ningún formato de datos. JSON es una convención de la industria, no una restricción de la tesis de Fielding."
+            },
+            {
+                type: "vf",
+                instruction: "Seleccione Verdadero o Falso",
+                question: "2. ¿Combina el monolito modular un único despliegue con fronteras internas de módulo bien delimitadas?",
+                options: [
+                    {t: "Verdadero", c: true},
+                    {t: "Falso", c: false}
+                ],
+                feedback: "Es el punto intermedio: un solo proceso que se despliega, con módulos de fronteras estrictas que pueden extraerse como servicios si la escala lo justifica."
+            },
+            {
+                type: "fill",
+                instruction: "Complete la frase",
+                question: "3. Complete correctamente los conceptos sobre reintentos seguros e idempotencia en métodos HTTP:",
+                segments: [
+                    "Los métodos GET, PUT y DELETE son ",
+                    ", por eso se pueden reintentar sin riesgo; POST no lo es, y para evitar duplicados se envía una ",
+                    "."
+                ],
+                blanks: [
+                    { id: "b1", expected: "idempotentes", label: "Espacio 1 (Propiedad de GET, PUT y DELETE)" },
+                    { id: "b2", expected: "clave de idempotencia", label: "Espacio 2 (Mecanismo para POST)" }
+                ],
+                wordBank: ["idempotentes", "clave de idempotencia", "asíncronos", "cookie de sesión"],
+                feedback: "Repetir una operación idempotente deja el mismo resultado. La clave permite al servidor reconocer un POST repetido y no crear el recurso dos veces."
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        // 1 MS (1) + 1 VF (1) + 2 Fill blanks (2) = 4 puntos totales
+        const totalPoints = 4; 
+        let selectedItem = null;
+
+        function startQuiz() {
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = quizData[currentIdx];
+            selectedItem = null;
+            
+            document.getElementById('q-number').innerText = `PREGUNTA ${currentIdx + 1}/${quizData.length}`;
+            document.getElementById('progress-fill').style.width = `${((currentIdx + 1)/quizData.length)*100}%`;
+            document.getElementById('q-instruction').innerText = q.instruction;
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('warning-box').classList.add('hidden');
+            document.getElementById('btn-validate').classList.remove('hidden');
+
+            const optContainer = document.getElementById('options-container');
+            const fillContainer = document.getElementById('fill-container');
+
+            optContainer.classList.add('hidden');
+            fillContainer.classList.add('hidden');
+
+            if (q.type === "fill") {
+                fillContainer.classList.remove('hidden');
+                document.getElementById('q-text').innerText = q.question;
+                setupFillBlanks(q);
+            } else {
+                optContainer.classList.remove('hidden');
+                document.getElementById('q-text').innerText = q.question;
+                setupSelectionOptions(q, optContainer);
+            }
+        }
+
+        function setupSelectionOptions(q, container) {
+            container.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const d = document.createElement('div');
+                d.className = "option-card flex items-center p-4 rounded-xl mb-2 text-base";
+                d.innerHTML = `
+                    <input type="radio" name="ans" id="o${i}" value="${i}" class="w-5 h-5 accent-[#004F6F]">
+                    <label for="o${i}" class="ml-4 w-full cursor-pointer font-medium text-slate-700">${opt.t}</label>
+                `;
+                d.onclick = () => {
+                    document.getElementById('warning-box').classList.add('hidden');
+                    document.querySelectorAll('.option-card').forEach(el => el.classList.remove('selected'));
+                    d.classList.add('selected');
+                    d.querySelector('input').checked = true;
+                };
+                container.appendChild(d);
+            });
+        }
+
+        function setupFillBlanks(q) {
+            const bank = document.getElementById('blank-bank');
+            const sentenceBox = document.getElementById('sentence-box');
+            
+            bank.innerHTML = '';
+            sentenceBox.innerHTML = '';
+
+            const words = [...q.wordBank];
+            words.sort(() => Math.random() - 0.5);
+
+            words.forEach((word, idx) => {
+                const el = document.createElement('div');
+                el.className = "drag-item-blank animate__animated animate__fadeIn";
+                el.draggable = true;
+                el.innerText = word;
+                el.id = `word-${idx}-${Math.random()}`;
+                el.dataset.wordValue = word;
+
+                el.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', el.id);
+                    document.getElementById('warning-box').classList.add('hidden');
+                });
+
+                el.addEventListener('click', () => {
+                    document.getElementById('warning-box').classList.add('hidden');
+                    if (selectedItem) selectedItem.classList.remove('selected-for-click');
+                    if (selectedItem === el) {
+                        selectedItem = null;
+                    } else {
+                        selectedItem = el;
+                        el.classList.add('selected-for-click');
+                    }
+                });
+                bank.appendChild(el);
+            });
+
+            q.segments.forEach((seg, i) => {
+                if (seg) {
+                    const spanText = document.createElement('span');
+                    spanText.innerText = seg;
+                    sentenceBox.appendChild(spanText);
+                }
+
+                if (i < q.blanks.length) {
+                    const blankInfo = q.blanks[i];
+                    const zone = document.createElement('span');
+                    zone.className = "drop-zone-blank";
+                    zone.dataset.blankId = blankInfo.id;
+                    zone.dataset.expected = blankInfo.expected;
+                    zone.innerHTML = `<span class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Arrastrar aquí</span>`;
+
+                    zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('active'); });
+                    zone.addEventListener('dragleave', () => zone.classList.remove('active'));
+                    zone.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        zone.classList.remove('active');
+                        const itemId = e.dataTransfer.getData('text/plain');
+                        placeBlankItem(document.getElementById(itemId), zone, bank);
+                    });
+
+                    zone.addEventListener('click', () => {
+                        if (selectedItem) {
+                            const targetItem = selectedItem;
+                            targetItem.classList.remove('selected-for-click');
+                            selectedItem = null;
+                            placeBlankItem(targetItem, zone, bank);
+                        } else {
+                            const placed = zone.querySelector('.drag-item-blank');
+                            if (placed) {
+                                placed.classList.remove('placed-blank');
+                                bank.appendChild(placed);
+                                zone.innerHTML = `<span class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Arrastrar aquí</span>`;
+                            }
+                        }
+                    });
+
+                    sentenceBox.appendChild(zone);
+                }
+            });
+        }
+
+        function placeBlankItem(element, zone, bank) {
+            if (element) {
+                const oldElement = zone.querySelector('.drag-item-blank');
+                if (oldElement) {
+                    oldElement.classList.remove('placed-blank');
+                    bank.appendChild(oldElement);
+                }
+                zone.innerHTML = '';
+                element.classList.add('placed-blank');
+                zone.appendChild(element);
+            }
+        }
+
+        function validateAnswer() {
+            const q = quizData[currentIdx];
+            let isCorrect = true;
+            let earnedPoints = 0;
+
+            if (q.type === "fill") {
+                const zones = document.querySelectorAll('.drop-zone-blank');
+                let allPlaced = true;
+                zones.forEach(z => { if (!z.querySelector('.drag-item-blank')) allPlaced = false; });
+
+                if (!allPlaced) { document.getElementById('warning-box').classList.remove('hidden'); return; }
+
+                document.getElementById('warning-box').classList.add('hidden');
+                q.userAnswers = [];
+
+                zones.forEach((zone, idx) => {
+                    const expectedVal = zone.dataset.expected;
+                    const placedEl = zone.querySelector('.drag-item-blank');
+                    const placedVal = placedEl.dataset.wordValue;
+                    const blankMeta = q.blanks[idx];
+
+                    const right = (expectedVal === placedVal);
+                    q.userAnswers.push({
+                        label: blankMeta.label,
+                        expected: expectedVal,
+                        placed: placedVal,
+                        isRight: right
+                    });
+
+                    if (right) {
+                        earnedPoints++;
+                        zone.style.borderColor = "#22c55e";
+                        zone.style.background = "#f0fdf4";
+                    } else {
+                        isCorrect = false;
+                        zone.style.borderColor = "#ef4444";
+                        zone.style.background = "#fef2f2";
+                    }
+                    zone.style.pointerEvents = "none";
+                });
+                score += earnedPoints;
+
+            } else {
+                const selectedInput = document.querySelector('input[name="ans"]:checked');
+                if (!selectedInput) { document.getElementById('warning-box').classList.remove('hidden'); return; }
+
+                document.getElementById('warning-box').classList.add('hidden');
+                const chosenVal = parseInt(selectedInput.value);
+                q.userAnswer = chosenVal; 
+
+                isCorrect = q.options[chosenVal].c;
+                if (isCorrect) {
+                    earnedPoints = 1;
+                    score += 1;
+                }
+                document.querySelectorAll('.option-card').forEach(el => el.classList.add('locked'));
+            }
+
+            const fBox = document.getElementById('feedback-box');
+            fBox.classList.remove('hidden', 'border-green-300', 'border-red-300', 'border-amber-300');
+            document.getElementById('btn-validate').classList.add('hidden');
+
+            const fTitle = document.getElementById('feedback-title');
+            if (q.type === "fill") {
+                if (isCorrect) {
+                    fTitle.innerText = "¡Correcto!";
+                    fTitle.className = "font-bold text-lg text-green-700";
+                    fBox.classList.add('border-green-300');
+                } else {
+                    fTitle.innerText = `Puntaje parcial: ${earnedPoints} de 2 aciertos`;
+                    fTitle.className = "font-bold text-lg text-amber-700";
+                    fBox.classList.add('border-amber-300');
+                }
+            } else {
+                if (isCorrect) {
+                    fTitle.innerText = "¡Correcto!";
+                    fTitle.className = "font-bold text-lg text-green-700";
+                    fBox.classList.add('border-green-300');
+                } else {
+                    fTitle.innerText = "Incorrecto";
+                    fTitle.className = "font-bold text-lg text-red-700";
+                    fBox.classList.add('border-red-300');
+                }
+            }
+            document.getElementById('feedback-body').innerHTML = `<strong>Realimentación:</strong> ${q.feedback}`;
+        }
+
+        function nextStep() {
+            currentIdx++;
+            if (currentIdx < quizData.length) renderQuestion();
+            else showResults();
+        }
+
+        function showResults() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-results').classList.remove('hidden');
+            
+            const percent = Math.round((score / totalPoints) * 100);
+            const circumference = 596;
+            const offset = circumference - (percent / 100) * circumference;
+            
+            requestAnimationFrame(() => {
+                setTimeout(() => { document.getElementById('final-circle').style.strokeDashoffset = offset; }, 50);
+            });
+            
+            let count = 0;
+            const timer = setInterval(() => {
+                if (count >= percent) {
+                    document.getElementById('result-percent').innerText = percent;
+                    clearInterval(timer);
+                    if(percent === 100) {
+                        confetti({
+                            particleCount: 150,
+                            spread: 70,
+                            origin: { y: 0.6 },
+                            colors: ['#004F6F', '#ffffff', '#9ec8d8']
+                        });
+                    }
+                } else {
+                    count++;
+                    document.getElementById('result-percent').innerText = count;
+                }
+            }, 15);
+
+            document.getElementById('result-score').innerText = `Puntaje Final: ${score} de ${totalPoints} puntos`;
+            const msg = document.getElementById('result-msg');
+            
+            if (percent === 100) {
+                msg.innerText = "¡Excelente! Dominas las restricciones del estilo REST, el concepto de monolito modular y el manejo de idempotencia en peticiones HTTP.";
+            } else if (percent >= 70) {
+                msg.innerText = "¡Muy buen trabajo! Tienes claros los fundamentos arquitectónicos de REST, monolitos modulares e idempotencia.";
+            } else {
+                msg.innerText = "Te sugerimos repasar las restricciones definidas por Fielding para REST, la estructura del monolito modular y los métodos HTTP idempotentes.";
+            }
+
+            buildSummaryCards();
+        }
+
+        function buildSummaryCards() {
+            const container = document.getElementById('summary-cards');
+            container.innerHTML = '';
+
+            quizData.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = "p-6 rounded-2xl border-l-8 bg-white/85 shadow-sm transition-all duration-300 animate__animated animate__fadeInUp backdrop-blur-md";
+                
+                let isFullyCorrect = false;
+                let statusBadge = '';
+                let userValHTML = '';
+                let correctValHTML = '';
+
+                if (q.type === "fill") {
+                    let correctCount = 0;
+                    q.userAnswers.forEach(ans => { if (ans.isRight) correctCount++; });
+                    isFullyCorrect = (correctCount === q.blanks.length);
+
+                    if (isFullyCorrect) {
+                        card.classList.add('border-green-500');
+                        statusBadge = '<span class="px-3 py-1 bg-green-100 text-green-800 text-xs font-bold rounded-full">Correcto</span>';
+                    } else if (correctCount > 0) {
+                        card.classList.add('border-amber-500');
+                        statusBadge = `<span class="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full">Parcial (${correctCount}/2)</span>`;
+                    } else {
+                        card.classList.add('border-red-500');
+                        statusBadge = '<span class="px-3 py-1 bg-red-100 text-red-800 text-xs font-bold rounded-full">Incorrecto</span>';
+                    }
+
+                    userValHTML = "<div class='space-y-2 mt-1.5'>";
+                    q.userAnswers.forEach(ans => {
+                        const clr = ans.isRight ? "text-green-700 font-semibold" : "text-red-600 font-semibold";
+                        userValHTML += `
+                            <div class="text-sm bg-slate-50 p-2 rounded-lg border border-slate-100">
+                                <span class="font-bold text-slate-500">${ans.label}:</span> <span class="${clr}">${ans.placed}</span> ${ans.isRight ? '✓' : `(Correcto: <span class="text-green-700 font-semibold">${ans.expected}</span>)`}
+                            </div>
+                        `;
+                    });
+                    userValHTML += "</div>";
+
+                } else {
+                    const userAnsIdx = q.userAnswer;
+                    const correctAnsIdx = q.options.findIndex(o => o.c);
+                    isFullyCorrect = (userAnsIdx === correctAnsIdx);
+
+                    if (isFullyCorrect) {
+                        card.classList.add('border-green-500');
+                        statusBadge = '<span class="px-3 py-1 bg-green-100 text-green-800 text-xs font-bold rounded-full">Correcto</span>';
+                        userValHTML = `<span class="text-green-700 font-medium">${q.options[userAnsIdx].t}</span>`;
+                    } else {
+                        card.classList.add('border-red-500');
+                        statusBadge = '<span class="px-3 py-1 bg-red-100 text-red-800 text-xs font-bold rounded-full">Incorrecto</span>';
+                        userValHTML = `<span class="text-red-600 font-semibold">${userAnsIdx !== undefined && userAnsIdx !== null ? q.options[userAnsIdx].t : '[Sin responder]'}</span>`;
+                        correctValHTML = `
+                            <div class="text-sm mt-1">
+                                <span class="font-semibold text-slate-500">Respuesta correcta:</span> 
+                                <span class="text-green-700 font-medium">${q.options[correctAnsIdx].t}</span>
+                            </div>
+                        `;
+                    }
+                }
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-sm font-bold text-slate-400 uppercase tracking-wider">Pregunta ${idx + 1}</span>
+                        ${statusBadge}
+                    </div>
+                    <div class="font-semibold text-slate-800 mb-3 text-base">${q.question}</div>
+                    
+                    <div class="bg-white/80 p-4 rounded-xl border border-slate-100 space-y-1.5 mb-3 shadow-inner">
+                        <div class="text-sm"><span class="font-semibold text-slate-600">Tu respuesta:</span> ${userValHTML}</div>
+                        ${correctValHTML}
+                    </div>
+                    
+                    <div class="text-sm text-slate-600 bg-sky-50/70 p-3 rounded-xl border border-sky-100">
+                        <strong class="text-custom">Realimentación:</strong> ${q.feedback}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
