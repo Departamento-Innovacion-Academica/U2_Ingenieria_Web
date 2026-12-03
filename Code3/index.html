@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Schema de Pedido</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins (400, 500, 600) y JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        inst: {
+                            dark: '#004F67',
+                            main: '#00779A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Regla estricta: sin cursivas en toda la aplicación */
+        * {
+            font-style: normal !important;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #F8FAFC;
+            color: #1E293B;
+        }
+
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-ligatures: none;
+        }
+
+        /* Colores de resaltado de sintaxis claro fieles a la imagen de referencia */
+        .tok-comment { color: #6e7781; }
+        .tok-keyword { color: #cf222e; font-weight: 500; } /* import, from, interface, export, function, const, if, return */
+        .tok-type    { color: #d97706; } /* string, number, boolean, void */
+        .tok-func    { color: #8250df; } /* PropiedadesTarjetaProducto, TarjetaProducto, useState, manejarClic, alAgregarAlCarrito, toLocaleString */
+        .tok-string  { color: #0a3069; } /* cadenas entre comillas */
+        .tok-prop    { color: #0550ae; } /* propiedades de interfaz/objeto y booleanos true/false */
+        .tok-plain   { color: #24292f; }
+
+        /* Transiciones e interacción de los bloques lógicos */
+        .code-wrapper {
+            background-color: #dce4ea;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 12px 32px -8px rgba(0, 79, 103, 0.10), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+        }
+
+        .code-block {
+            position: relative;
+            border-left: 3px solid transparent;
+            border-radius: 6px;
+            transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        /* Atenuación sutil de bloques no activos cuando el usuario explora el código */
+        .code-wrapper.has-hover .code-block:not(.is-active) {
+            opacity: 0.62;
+        }
+
+        /* Sombreado activo en tonos institucionales #00779A */
+        .code-block.is-active {
+            background-color: rgba(0, 119, 154, 0.08);
+            border-left-color: #00779A;
+            opacity: 1;
+        }
+
+        /* Tooltip flotante con Glassmorphism suave */
+        #cursorTooltip {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            pointer-events: none;
+            width: max-content;
+            max-width: min(340px, calc(100vw - 24px));
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 119, 154, 0.28);
+            box-shadow: 0 14px 30px -6px rgba(0, 79, 103, 0.18), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+            border-radius: 14px;
+            padding: 14px 16px;
+            opacity: 0;
+            transform: translate3d(0, 0, 0) scale(0.97);
+            transition: opacity 0.16s ease, transform 0.16s ease;
+            text-align: left;
+        }
+
+        #cursorTooltip.visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        /* Animación flotante sutil para la píldora de instrucción */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .floating-pill {
+            animation: gentleFloat 3.6s ease-in-out infinite;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 119, 154, 0.25);
+            box-shadow: 0 6px 20px -4px rgba(0, 79, 103, 0.12);
+        }
+
+        /* Barra de desplazamiento limpia para pantallas estrechas */
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 119, 154, 0.25);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 md:p-10 selection:bg-[#00779A]/20 selection:text-[#004F67]">
+
+    <!-- Contenedor único y centrado con la instrucción flotante en la parte superior -->
+    <main class="w-full max-w-4xl my-auto flex flex-col items-center gap-4 sm:gap-5">
+        <!-- Instrucción flotante en píldora sutil ubicada arriba del código -->
+        <div class="floating-pill z-40 px-4 py-2 rounded-full flex items-center gap-2.5 text-xs sm:text-[13px] font-medium text-[#004F67] select-none text-center">
+            <span class="w-2 h-2 rounded-full bg-[#00779A] shrink-0"></span>
+            <span>Pase el cursor sobre cada sección del código para ampliar la información</span>
+        </div>
+
+        <div id="codeWrapper" class="code-wrapper w-full rounded-2xl p-3 sm:p-5 md:p-6 overflow-x-auto">
+            <div id="codeBlocksContainer" class="code-font text-[12.5px] sm:text-[13.5px] md:text-[14px] leading-[1.68] min-w-max">
+                <!-- Los 7 bloques lógicos se renderizan exactamente desde JavaScript -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Tooltip flotante dinámico que sigue el puntero del ratón -->
+    <div id="cursorTooltip" role="tooltip" aria-hidden="true">
+        <div class="flex items-center gap-2 mb-1.5">
+            <span id="tooltipBadge" class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#00779A]/12 text-[#004F67]">
+                Bloque 1
+            </span>
+            <h3 id="tooltipTitle" class="text-[13.5px] font-semibold text-[#004F67] leading-snug">
+                Título del bloque
+            </h3>
+        </div>
+        <p id="tooltipDescription" class="text-[12.5px] font-normal text-slate-600 leading-relaxed">
+            Explicación detallada del bloque seleccionado.
+        </p>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * DEFINICIÓN DE LOS 7 BLOQUES LÓGICOS DE JSON SCHEMA (PEDIDO)
+         * ============================================================================
+         */
+        const codeBlocksData = [
+            {
+                badge: 'Bloque 1 · Línea 1',
+                title: 'Identificador del formato (JSON)',
+                description: 'Indica que la estructura corresponde a un documento en formato JSON (JavaScript Object Notation) utilizado aquí para definir un contrato de validación mediante JSON Schema.',
+                spacerAfter: true,
+                lines: [
+                    '<span class="tok-plain">json</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 2 · Líneas 3–5',
+                title: 'Metadatos del borrador e identificador URI',
+                description: 'Declara con "$schema" que las reglas siguen el estándar JSON Schema Draft 2020-12 y asigna mediante "$id" un identificador URI único y canónico para referenciar este esquema en otros contratos.',
+                spacerAfter: false,
+                lines: [
+                    '<span class="tok-plain">{</span>',
+                    '  <span class="tok-prop">"$schema"</span><span class="tok-plain">:</span> <span class="tok-string">"https://json-schema.org/draft/2020-12/schema"</span><span class="tok-plain">,</span>',
+                    '  <span class="tok-prop">"$id"</span><span class="tok-plain">:</span> <span class="tok-string">"https://api.tienda.ejemplo/esquemas/pedido.json"</span><span class="tok-plain">,</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 3 · Líneas 6–8',
+                title: 'Título, tipo raíz y campos obligatorios',
+                description: 'Asigna el nombre legible "Pedido" al modelo, exige que el documento raíz sea un objeto JSON ("type": "object") y establece en "required" las cuatro propiedades indispensables: id, clienteId, total y estado.',
+                spacerAfter: false,
+                lines: [
+                    '  <span class="tok-prop">"title"</span><span class="tok-plain">:</span> <span class="tok-string">"Pedido"</span><span class="tok-plain">,</span>',
+                    '  <span class="tok-prop">"type"</span><span class="tok-plain">:</span> <span class="tok-string">"object"</span><span class="tok-plain">,</span>',
+                    '  <span class="tok-prop">"required"</span><span class="tok-plain">: [</span><span class="tok-string">"id"</span><span class="tok-plain">,</span> <span class="tok-string">"clienteId"</span><span class="tok-plain">,</span> <span class="tok-string">"total"</span><span class="tok-plain">,</span> <span class="tok-string">"estado"</span><span class="tok-plain">],</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 4 · Líneas 9–11',
+                title: 'Validación de id y clienteId',
+                description: 'Inicia la definición de "properties" exigiendo que "id" sea un número entero positivo mayor o igual a 1 ("minimum": 1) y que "clienteId" cumpla el patrón exacto CLI- seguido de 6 dígitos mediante expresión regular.',
+                spacerAfter: false,
+                lines: [
+                    '  <span class="tok-prop">"properties"</span><span class="tok-plain">: {</span>',
+                    '    <span class="tok-prop">"id"</span><span class="tok-plain">: {</span> <span class="tok-prop">"type"</span><span class="tok-plain">:</span> <span class="tok-string">"integer"</span><span class="tok-plain">,</span> <span class="tok-prop">"minimum"</span><span class="tok-plain">:</span> <span class="tok-prop">1</span> <span class="tok-plain">},</span>',
+                    '    <span class="tok-prop">"clienteId"</span><span class="tok-plain">: {</span> <span class="tok-prop">"type"</span><span class="tok-plain">:</span> <span class="tok-string">"string"</span><span class="tok-plain">,</span> <span class="tok-prop">"pattern"</span><span class="tok-plain">:</span> <span class="tok-string">"^CLI-[0-9]{6}$"</span> <span class="tok-plain">},</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 5 · Líneas 12–13',
+                title: 'Validación de importe total y moneda',
+                description: 'Establece que "total" sea un valor numérico estrictamente mayor que cero ("exclusiveMinimum": 0) y restringe "moneda" al catálogo cerrado ["COP", "USD"], asumiendo "COP" como valor predeterminado si se omite.',
+                spacerAfter: false,
+                lines: [
+                    '    <span class="tok-prop">"total"</span><span class="tok-plain">: {</span> <span class="tok-prop">"type"</span><span class="tok-plain">:</span> <span class="tok-string">"number"</span><span class="tok-plain">,</span> <span class="tok-prop">"exclusiveMinimum"</span><span class="tok-plain">:</span> <span class="tok-prop">0</span> <span class="tok-plain">},</span>',
+                    '    <span class="tok-prop">"moneda"</span><span class="tok-plain">: {</span> <span class="tok-prop">"type"</span><span class="tok-plain">:</span> <span class="tok-string">"string"</span><span class="tok-plain">,</span> <span class="tok-prop">"enum"</span><span class="tok-plain">: [</span><span class="tok-string">"COP"</span><span class="tok-plain">,</span> <span class="tok-string">"USD"</span><span class="tok-plain">],</span> <span class="tok-prop">"default"</span><span class="tok-plain">:</span> <span class="tok-string">"COP"</span> <span class="tok-plain">},</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 6 · Líneas 14–16',
+                title: 'Estados del pedido y límite de notas',
+                description: 'Acota "estado" a los cuatro valores válidos del ciclo de vida ("pendiente", "pagado", "enviado", "cancelado") y define "notas" como una cadena opcional con un máximo de 500 caracteres ("maxLength": 500).',
+                spacerAfter: false,
+                lines: [
+                    '    <span class="tok-prop">"estado"</span><span class="tok-plain">: {</span> <span class="tok-prop">"enum"</span><span class="tok-plain">: [</span><span class="tok-string">"pendiente"</span><span class="tok-plain">,</span> <span class="tok-string">"pagado"</span><span class="tok-plain">,</span> <span class="tok-string">"enviado"</span><span class="tok-plain">,</span> <span class="tok-string">"cancelado"</span><span class="tok-plain">] },</span>',
+                    '    <span class="tok-prop">"notas"</span><span class="tok-plain">: {</span> <span class="tok-prop">"type"</span><span class="tok-plain">:</span> <span class="tok-string">"string"</span><span class="tok-plain">,</span> <span class="tok-prop">"maxLength"</span><span class="tok-plain">:</span> <span class="tok-prop">500</span> <span class="tok-plain">}</span>',
+                    '  <span class="tok-plain">},</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 7 · Líneas 17–18',
+                title: 'Cierre estricto del esquema',
+                description: 'Con "additionalProperties": false se bloquea cualquier campo adicional no declarado en "properties", garantizando contratos estrictos y evitando datos inesperados en las peticiones.',
+                spacerAfter: false,
+                lines: [
+                    '  <span class="tok-prop">"additionalProperties"</span><span class="tok-plain">:</span> <span class="tok-prop">false</span>',
+                    '<span class="tok-plain">}</span>'
+                ]
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * RENDERIZADO E INTERACCIÓN CON EL CURSOR
+         * ============================================================================
+         */
+        const codeWrapper = document.getElementById('codeWrapper');
+        const blocksContainer = document.getElementById('codeBlocksContainer');
+        const tooltip = document.getElementById('cursorTooltip');
+        const tooltipBadge = document.getElementById('tooltipBadge');
+        const tooltipTitle = document.getElementById('tooltipTitle');
+        const tooltipDescription = document.getElementById('tooltipDescription');
+
+        let activeBlockElement = null;
+
+        function renderCodeBlocks() {
+            blocksContainer.innerHTML = '';
+
+            codeBlocksData.forEach((block, index) => {
+                // Contenedor del bloque interactivo
+                const blockEl = document.createElement('div');
+                blockEl.className = 'code-block px-3 py-1.5 cursor-default';
+                blockEl.dataset.index = index;
+
+                // Líneas internas del bloque
+                block.lines.forEach(lineHtml => {
+                    const pre = document.createElement('pre');
+                    pre.className = 'm-0 whitespace-pre font-inherit min-h-[1.68em]';
+                    pre.innerHTML = lineHtml;
+                    blockEl.appendChild(pre);
+                });
+
+                // Eventos de puntero para sombreado y actualización del tooltip
+                blockEl.addEventListener('pointerenter', (e) => {
+                    activateBlock(blockEl, block);
+                    if (e.pointerType === 'mouse') {
+                        positionTooltip(e.clientX, e.clientY);
+                    }
+                });
+
+                blockEl.addEventListener('pointermove', (e) => {
+                    if (e.pointerType === 'mouse') {
+                        positionTooltip(e.clientX, e.clientY);
+                    }
+                });
+
+                // Soporte táctil/clic para dispositivos móviles o tablets
+                blockEl.addEventListener('click', (e) => {
+                    activateBlock(blockEl, block);
+                    const rect = blockEl.getBoundingClientRect();
+                    const x = e.clientX || (rect.left + rect.width / 2);
+                    const y = e.clientY || (rect.top + rect.height / 2);
+                    positionTooltip(x, y);
+                });
+
+                blocksContainer.appendChild(blockEl);
+
+                // Espacio en blanco exacto entre bloques tal como en el código original
+                if (block.spacerAfter) {
+                    const spacer = document.createElement('div');
+                    spacer.className = 'h-[1.68em] select-none';
+                    spacer.setAttribute('aria-hidden', 'true');
+                    blocksContainer.appendChild(spacer);
+                }
+            });
+        }
+
+        function activateBlock(element, blockData) {
+            if (activeBlockElement && activeBlockElement !== element) {
+                activeBlockElement.classList.remove('is-active');
+            }
+            activeBlockElement = element;
+            element.classList.add('is-active');
+            codeWrapper.classList.add('has-hover');
+
+            tooltipBadge.textContent = blockData.badge;
+            tooltipTitle.textContent = blockData.title;
+            tooltipDescription.textContent = blockData.description;
+            tooltip.classList.add('visible');
+            tooltip.setAttribute('aria-hidden', 'false');
+        }
+
+        function deactivateAllBlocks() {
+            if (activeBlockElement) {
+                activeBlockElement.classList.remove('is-active');
+                activeBlockElement = null;
+            }
+            codeWrapper.classList.remove('has-hover');
+            tooltip.classList.remove('visible');
+            tooltip.setAttribute('aria-hidden', 'true');
+        }
+
+        /**
+         * Calcula la posición óptima del tooltip respecto al cursor,
+         * garantizando que nunca se desborde por ninguno de los 4 bordes de la ventana.
+         */
+        function positionTooltip(clientX, clientY) {
+            const offset = 18;
+            const margin = 12;
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+
+            // Medir dimensiones actuales del tooltip
+            const tipRect = tooltip.getBoundingClientRect();
+            const tipWidth = tipRect.width || 320;
+            const tipHeight = tipRect.height || 120;
+
+            // Posición horizontal preferida: a la derecha del cursor
+            let left = clientX + offset;
+            // Si se sale por la derecha, ubicarlo a la izquierda del cursor
+            if (left + tipWidth + margin > viewportWidth) {
+                left = clientX - tipWidth - offset;
+            }
+            // Asegurar límite mínimo izquierdo y máximo derecho
+            left = Math.max(margin, Math.min(left, viewportWidth - tipWidth - margin));
+
+            // Posición vertical preferida: ligeramente debajo del cursor
+            let top = clientY + offset;
+            // Si se sale por abajo (incluyendo la zona de la píldora inferior), ubicarlo arriba del cursor
+            if (top + tipHeight + margin > viewportHeight) {
+                top = clientY - tipHeight - offset;
+            }
+            // Asegurar límite mínimo superior y máximo inferior
+            top = Math.max(margin, Math.min(top, viewportHeight - tipHeight - margin));
+
+            tooltip.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+        }
+
+        // Ocultar tooltip y restaurar opacidad al salir del área del código
+        blocksContainer.addEventListener('pointerleave', (e) => {
+            if (e.pointerType === 'mouse') {
+                deactivateAllBlocks();
+            }
+        });
+
+        // Ocultar tooltip al tocar fuera en pantallas táctiles
+        document.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'mouse' && !blocksContainer.contains(e.target)) {
+                deactivateAllBlocks();
+            }
+        });
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', renderCodeBlocks);
+    </script>
+</body>
+</html>
