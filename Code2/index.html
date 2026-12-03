@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimal APIs con OpenAPI en C#</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins (400, 500, 600) y JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        inst: {
+                            dark: '#004F67',
+                            main: '#00779A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Regla estricta: sin cursivas en toda la aplicación */
+        * {
+            font-style: normal !important;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #F8FAFC;
+            color: #1E293B;
+        }
+
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-ligatures: none;
+        }
+
+        /* Colores de resaltado de sintaxis claro fieles a la imagen de referencia */
+        .tok-comment { color: #6e7781; }
+        .tok-keyword { color: #cf222e; font-weight: 500; } /* import, from, interface, export, function, const, if, return */
+        .tok-type    { color: #d97706; } /* string, number, boolean, void */
+        .tok-func    { color: #8250df; } /* PropiedadesTarjetaProducto, TarjetaProducto, useState, manejarClic, alAgregarAlCarrito, toLocaleString */
+        .tok-string  { color: #0a3069; } /* cadenas entre comillas */
+        .tok-prop    { color: #0550ae; } /* propiedades de interfaz/objeto y booleanos true/false */
+        .tok-plain   { color: #24292f; }
+
+        /* Transiciones e interacción de los bloques lógicos */
+        .code-wrapper {
+            background-color: #dce4ea;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 12px 32px -8px rgba(0, 79, 103, 0.10), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+        }
+
+        .code-block {
+            position: relative;
+            border-left: 3px solid transparent;
+            border-radius: 6px;
+            transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        /* Atenuación sutil de bloques no activos cuando el usuario explora el código */
+        .code-wrapper.has-hover .code-block:not(.is-active) {
+            opacity: 0.62;
+        }
+
+        /* Sombreado activo en tonos institucionales #00779A */
+        .code-block.is-active {
+            background-color: rgba(0, 119, 154, 0.08);
+            border-left-color: #00779A;
+            opacity: 1;
+        }
+
+        /* Tooltip flotante con Glassmorphism suave */
+        #cursorTooltip {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            pointer-events: none;
+            width: max-content;
+            max-width: min(340px, calc(100vw - 24px));
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 119, 154, 0.28);
+            box-shadow: 0 14px 30px -6px rgba(0, 79, 103, 0.18), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+            border-radius: 14px;
+            padding: 14px 16px;
+            opacity: 0;
+            transform: translate3d(0, 0, 0) scale(0.97);
+            transition: opacity 0.16s ease, transform 0.16s ease;
+            text-align: left;
+        }
+
+        #cursorTooltip.visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        /* Animación flotante sutil para la píldora de instrucción */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .floating-pill {
+            animation: gentleFloat 3.6s ease-in-out infinite;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 119, 154, 0.25);
+            box-shadow: 0 6px 20px -4px rgba(0, 79, 103, 0.12);
+        }
+
+        /* Barra de desplazamiento limpia para pantallas estrechas */
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 119, 154, 0.25);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 md:p-10 selection:bg-[#00779A]/20 selection:text-[#004F67]">
+
+    <!-- Contenedor único y centrado con la instrucción flotante en la parte superior -->
+    <main class="w-full max-w-4xl my-auto flex flex-col items-center gap-4 sm:gap-5">
+        <!-- Instrucción flotante en píldora sutil ubicada arriba del código -->
+        <div class="floating-pill z-40 px-4 py-2 rounded-full flex items-center gap-2.5 text-xs sm:text-[13px] font-medium text-[#004F67] select-none text-center">
+            <span class="w-2 h-2 rounded-full bg-[#00779A] shrink-0"></span>
+            <span>Pase el cursor sobre cualquier bloque del código para explorar su funcionamiento</span>
+        </div>
+
+        <div id="codeWrapper" class="code-wrapper w-full rounded-2xl p-3 sm:p-5 md:p-6 overflow-x-auto">
+            <div id="codeBlocksContainer" class="code-font text-[12.5px] sm:text-[13.5px] md:text-[14px] leading-[1.68] min-w-max">
+                <!-- Los 7 bloques lógicos se renderizan exactamente desde JavaScript -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Tooltip flotante dinámico que sigue el puntero del ratón -->
+    <div id="cursorTooltip" role="tooltip" aria-hidden="true">
+        <div class="flex items-center gap-2 mb-1.5">
+            <span id="tooltipBadge" class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#00779A]/12 text-[#004F67]">
+                Bloque 1
+            </span>
+            <h3 id="tooltipTitle" class="text-[13.5px] font-semibold text-[#004F67] leading-snug">
+                Título del bloque
+            </h3>
+        </div>
+        <p id="tooltipDescription" class="text-[12.5px] font-normal text-slate-600 leading-relaxed">
+            Explicación detallada del bloque seleccionado.
+        </p>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * DEFINICIÓN DE LOS 7 BLOQUES LÓGICOS DE MINIMAL API + OPENAPI EN C#
+         * ============================================================================
+         */
+        const codeBlocksData = [
+            {
+                badge: 'Bloque 1 · Línea 1',
+                title: 'Identificador del lenguaje (C#)',
+                description: 'Indica que el fragmento corresponde a código fuente escrito en C# moderno con instrucciones de nivel superior (Top-Level Statements), eliminando la necesidad de declarar manualmente una clase Program y un método Main.',
+                spacerAfter: true,
+                lines: [
+                    '<span class="tok-plain">csharp</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 2 · Líneas 3–4',
+                title: 'Constructor y registro de OpenAPI',
+                description: 'Inicializa el constructor de la aplicación web mediante WebApplication.CreateBuilder(args) y registra en el contenedor de dependencias los servicios nativos de OpenAPI con builder.Services.AddOpenApi().',
+                spacerAfter: true,
+                lines: [
+                    '<span class="tok-keyword">var</span> <span class="tok-plain">builder =</span> <span class="tok-func">WebApplication</span><span class="tok-plain">.</span><span class="tok-func">CreateBuilder</span><span class="tok-plain">(args);</span>',
+                    '<span class="tok-plain">builder.Services.</span><span class="tok-func">AddOpenApi</span><span class="tok-plain">();</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 3 · Líneas 6–7',
+                title: 'Construcción de la app y ruta OpenAPI',
+                description: 'Compila la instancia de la aplicación web con builder.Build() y expone el endpoint app.MapOpenApi() para publicar automáticamente la especificación del contrato en /openapi/v1.json.',
+                spacerAfter: true,
+                lines: [
+                    '<span class="tok-keyword">var</span> <span class="tok-plain">app = builder.</span><span class="tok-func">Build</span><span class="tok-plain">();</span>',
+                    '<span class="tok-plain">app.</span><span class="tok-func">MapOpenApi</span><span class="tok-plain">();</span> <span class="tok-comment">// publica /openapi/v1.json</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 4 · Línea 9',
+                title: 'Colección en memoria de pedidos',
+                description: 'Instancia una estructura de lista en memoria (pedidos) que actúa como almacén temporal durante el ciclo de vida del servidor para consultar y registrar pedidos sin base de datos externa.',
+                spacerAfter: true,
+                lines: [
+                    '<span class="tok-keyword">var</span> <span class="tok-plain">pedidos =</span> <span class="tok-keyword">new</span> <span class="tok-func">List</span><span class="tok-plain">();</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 5 · Líneas 11–16',
+                title: 'Endpoint GET con metadatos OpenAPI',
+                description: 'Mapea la ruta GET /pedidos/{id:int} con restricción de entero, busca el registro mediante FirstOrDefault y retorna 200 Ok o 404 NotFound. Los métodos WithName y WithSummary enriquecen la documentación generada en OpenAPI.',
+                spacerAfter: true,
+                lines: [
+                    '<span class="tok-plain">app.</span><span class="tok-func">MapGet</span><span class="tok-plain">(</span><span class="tok-string">"/pedidos/{id:int}"</span><span class="tok-plain">, (int id) =&gt; {</span>',
+                    '    <span class="tok-keyword">var</span> <span class="tok-plain">pedido = pedidos.</span><span class="tok-func">FirstOrDefault</span><span class="tok-plain">(p =&gt; p.</span><span class="tok-func">Id</span> <span class="tok-plain">== id);</span>',
+                    '    <span class="tok-keyword">return</span> <span class="tok-plain">pedido</span> <span class="tok-keyword">is not</span> <span class="tok-prop">null</span> <span class="tok-plain">?</span> <span class="tok-func">Results</span><span class="tok-plain">.</span><span class="tok-func">Ok</span><span class="tok-plain">(pedido) :</span> <span class="tok-func">Results</span><span class="tok-plain">.</span><span class="tok-func">NotFound</span><span class="tok-plain">();</span>',
+                    '<span class="tok-plain">})</span>',
+                    '<span class="tok-plain">.</span><span class="tok-func">WithName</span><span class="tok-plain">(</span><span class="tok-string">"ObtenerPedido"</span><span class="tok-plain">)</span>',
+                    '<span class="tok-plain">.</span><span class="tok-func">WithSummary</span><span class="tok-plain">(</span><span class="tok-string">"Obtiene un pedido por su identificador"</span><span class="tok-plain">);</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 6 · Líneas 18–23',
+                title: 'Endpoint POST y respuesta 201 Created',
+                description: 'Recibe un objeto Pedido deserializado desde el cuerpo de la petición POST /pedidos, lo agrega a la lista y responde con HTTP 201 Created incluyendo la URI del nuevo recurso y sus metadatos OpenAPI.',
+                spacerAfter: true,
+                lines: [
+                    '<span class="tok-plain">app.</span><span class="tok-func">MapPost</span><span class="tok-plain">(</span><span class="tok-string">"/pedidos"</span><span class="tok-plain">, (</span><span class="tok-func">Pedido</span> <span class="tok-plain">nuevoPedido) =&gt; {</span>',
+                    '    <span class="tok-plain">pedidos.</span><span class="tok-func">Add</span><span class="tok-plain">(nuevoPedido);</span>',
+                    '    <span class="tok-keyword">return</span> <span class="tok-func">Results</span><span class="tok-plain">.</span><span class="tok-func">Created</span><span class="tok-plain">(</span><span class="tok-string">$"/pedidos/{nuevoPedido.Id}"</span><span class="tok-plain">, nuevoPedido);</span>',
+                    '<span class="tok-plain">})</span>',
+                    '<span class="tok-plain">.</span><span class="tok-func">WithName</span><span class="tok-plain">(</span><span class="tok-string">"CrearPedido"</span><span class="tok-plain">)</span>',
+                    '<span class="tok-plain">.</span><span class="tok-func">WithSummary</span><span class="tok-plain">(</span><span class="tok-string">"Registra un nuevo pedido"</span><span class="tok-plain">);</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 7 · Líneas 25–27',
+                title: 'Ejecución del servidor y modelo record',
+                description: 'Inicia el servidor web con app.Run() para escuchar peticiones HTTP entrantes y declara el tipo posicional inmutable record Pedido con sus propiedades Id, Cliente, Total y Estado.',
+                spacerAfter: false,
+                lines: [
+                    '<span class="tok-plain">app.</span><span class="tok-func">Run</span><span class="tok-plain">();</span>',
+                    '',
+                    '<span class="tok-keyword">record</span> <span class="tok-func">Pedido</span><span class="tok-plain">(int</span> <span class="tok-func">Id</span><span class="tok-plain">,</span> <span class="tok-type">string</span> <span class="tok-func">Cliente</span><span class="tok-plain">, decimal</span> <span class="tok-func">Total</span><span class="tok-plain">,</span> <span class="tok-type">string</span> <span class="tok-func">Estado</span><span class="tok-plain">);</span>'
+                ]
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * RENDERIZADO E INTERACCIÓN CON EL CURSOR
+         * ============================================================================
+         */
+        const codeWrapper = document.getElementById('codeWrapper');
+        const blocksContainer = document.getElementById('codeBlocksContainer');
+        const tooltip = document.getElementById('cursorTooltip');
+        const tooltipBadge = document.getElementById('tooltipBadge');
+        const tooltipTitle = document.getElementById('tooltipTitle');
+        const tooltipDescription = document.getElementById('tooltipDescription');
+
+        let activeBlockElement = null;
+
+        function renderCodeBlocks() {
+            blocksContainer.innerHTML = '';
+
+            codeBlocksData.forEach((block, index) => {
+                // Contenedor del bloque interactivo
+                const blockEl = document.createElement('div');
+                blockEl.className = 'code-block px-3 py-1.5 cursor-default';
+                blockEl.dataset.index = index;
+
+                // Líneas internas del bloque
+                block.lines.forEach(lineHtml => {
+                    const pre = document.createElement('pre');
+                    pre.className = 'm-0 whitespace-pre font-inherit min-h-[1.68em]';
+                    pre.innerHTML = lineHtml;
+                    blockEl.appendChild(pre);
+                });
+
+                // Eventos de puntero para sombreado y actualización del tooltip
+                blockEl.addEventListener('pointerenter', (e) => {
+                    activateBlock(blockEl, block);
+                    if (e.pointerType === 'mouse') {
+                        positionTooltip(e.clientX, e.clientY);
+                    }
+                });
+
+                blockEl.addEventListener('pointermove', (e) => {
+                    if (e.pointerType === 'mouse') {
+                        positionTooltip(e.clientX, e.clientY);
+                    }
+                });
+
+                // Soporte táctil/clic para dispositivos móviles o tablets
+                blockEl.addEventListener('click', (e) => {
+                    activateBlock(blockEl, block);
+                    const rect = blockEl.getBoundingClientRect();
+                    const x = e.clientX || (rect.left + rect.width / 2);
+                    const y = e.clientY || (rect.top + rect.height / 2);
+                    positionTooltip(x, y);
+                });
+
+                blocksContainer.appendChild(blockEl);
+
+                // Espacio en blanco exacto entre bloques tal como en el código original
+                if (block.spacerAfter) {
+                    const spacer = document.createElement('div');
+                    spacer.className = 'h-[1.68em] select-none';
+                    spacer.setAttribute('aria-hidden', 'true');
+                    blocksContainer.appendChild(spacer);
+                }
+            });
+        }
+
+        function activateBlock(element, blockData) {
+            if (activeBlockElement && activeBlockElement !== element) {
+                activeBlockElement.classList.remove('is-active');
+            }
+            activeBlockElement = element;
+            element.classList.add('is-active');
+            codeWrapper.classList.add('has-hover');
+
+            tooltipBadge.textContent = blockData.badge;
+            tooltipTitle.textContent = blockData.title;
+            tooltipDescription.textContent = blockData.description;
+            tooltip.classList.add('visible');
+            tooltip.setAttribute('aria-hidden', 'false');
+        }
+
+        function deactivateAllBlocks() {
+            if (activeBlockElement) {
+                activeBlockElement.classList.remove('is-active');
+                activeBlockElement = null;
+            }
+            codeWrapper.classList.remove('has-hover');
+            tooltip.classList.remove('visible');
+            tooltip.setAttribute('aria-hidden', 'true');
+        }
+
+        /**
+         * Calcula la posición óptima del tooltip respecto al cursor,
+         * garantizando que nunca se desborde por ninguno de los 4 bordes de la ventana.
+         */
+        function positionTooltip(clientX, clientY) {
+            const offset = 18;
+            const margin = 12;
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+
+            // Medir dimensiones actuales del tooltip
+            const tipRect = tooltip.getBoundingClientRect();
+            const tipWidth = tipRect.width || 320;
+            const tipHeight = tipRect.height || 120;
+
+            // Posición horizontal preferida: a la derecha del cursor
+            let left = clientX + offset;
+            // Si se sale por la derecha, ubicarlo a la izquierda del cursor
+            if (left + tipWidth + margin > viewportWidth) {
+                left = clientX - tipWidth - offset;
+            }
+            // Asegurar límite mínimo izquierdo y máximo derecho
+            left = Math.max(margin, Math.min(left, viewportWidth - tipWidth - margin));
+
+            // Posición vertical preferida: ligeramente debajo del cursor
+            let top = clientY + offset;
+            // Si se sale por abajo (incluyendo la zona de la píldora inferior), ubicarlo arriba del cursor
+            if (top + tipHeight + margin > viewportHeight) {
+                top = clientY - tipHeight - offset;
+            }
+            // Asegurar límite mínimo superior y máximo inferior
+            top = Math.max(margin, Math.min(top, viewportHeight - tipHeight - margin));
+
+            tooltip.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+        }
+
+        // Ocultar tooltip y restaurar opacidad al salir del área del código
+        blocksContainer.addEventListener('pointerleave', (e) => {
+            if (e.pointerType === 'mouse') {
+                deactivateAllBlocks();
+            }
+        });
+
+        // Ocultar tooltip al tocar fuera en pantallas táctiles
+        document.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'mouse' && !blocksContainer.contains(e.target)) {
+                deactivateAllBlocks();
+            }
+        });
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', renderCodeBlocks);
+    </script>
+</body>
+</html>
