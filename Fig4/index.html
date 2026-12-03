@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arquitectura MVC con ORM y Base de Datos Relacional</title>
+  <!-- Carga de la tipografía Poppins desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Reinicio global y aplicación uniforme de Poppins */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #ffffff;
+      padding: 20px;
+    }
+
+    /* Tarjeta contenedora principal */
+    .diagrama-contenedor {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      background-color: #f4f4f4;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 62px 26px 26px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    /* Barra superior con instrucción flotante y botón de repetición */
+    .barra-superior {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .instruccion-flotante {
+      pointer-events: auto;
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-left: 3.5px solid #042f66;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(4, 47, 102, 0.08);
+      animation: floatInstruction 3.2s ease-in-out infinite;
+    }
+
+    .instruccion-flotante strong {
+      color: #042f66;
+      font-weight: 700;
+    }
+
+    .instruccion-icono {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      background-color: #e2e8f0;
+      color: #042f66;
+      border-radius: 50%;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    @keyframes floatInstruction {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-3px);
+      }
+    }
+
+    .btn-replay {
+      pointer-events: auto;
+      background-color: #ffffff;
+      color: #042f66;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-replay:hover {
+      background-color: #042f66;
+      color: #ffffff;
+      border-color: #042f66;
+    }
+
+    .btn-replay:active {
+      transform: scale(0.96);
+    }
+
+    /* Lienzo SVG responsivo */
+    .svg-mvc {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Animaciones de entrada secuencial con zoom leve y suave */
+    .nodo-animado {
+      opacity: 0;
+      cursor: default;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: zoomNodeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.1s) forwards;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+    }
+
+    .nodo-animado:hover {
+      transform: scale(1.028);
+      filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.12));
+    }
+
+    .conector-animado {
+      opacity: 0;
+      animation: fadeConnectorIn 0.45s ease-out var(--delay, 0.3s) forwards;
+    }
+
+    @keyframes zoomNodeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeConnectorIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .diagrama-contenedor {
+        padding-top: 86px;
+      }
+      .barra-superior {
+        flex-direction: column-reverse;
+        align-items: flex-end;
+        gap: 6px;
+      }
+      .instruccion-flotante {
+        align-self: stretch;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="diagrama-contenedor" role="img" aria-label="Diagrama de arquitectura Modelo-Vista-Controlador (MVC) con ORM y Base de datos relacional">
+    <!-- Barra superior con instrucción flotante y botón de repetición -->
+    <div class="barra-superior">
+      <div class="instruccion-flotante" role="status" aria-live="polite">
+        <span class="instruccion-icono" aria-hidden="true">i</span>
+        <span>Haga clic sobre el botón <strong>'Repetir animación'</strong> para visualizar nuevamente el flujo MVC.</span>
+      </div>
+
+      <button class="btn-replay" id="btnReplay" title="Volver a reproducir la animación">
+        ↻ Repetir animación
+      </button>
+    </div>
+
+    <div id="contenidoAnimado">
+      <svg class="svg-mvc" viewBox="0 0 1100 615" xmlns="http://www.w3.org/2000/svg">
+        
+        <!-- =========================================================
+             1. NODO SUPERIOR IZQUIERDO: VISTA
+             ========================================================= -->
+        <g class="nodo-animado" style="--delay: 0.1s">
+          <rect x="34" y="20" width="320" height="106" rx="14" fill="#cde4fc" stroke="#084298" stroke-width="2.2" />
+          
+          <!-- Icono Monitor (UI) -->
+          <g transform="translate(76, 44)" fill="none" stroke="#084298" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="0" y="0" width="84" height="48" rx="6" />
+            <line x1="42" y1="48" x2="42" y2="59" />
+            <line x1="21" y1="59" x2="63" y2="59" />
+          </g>
+
+          <text x="254" y="60" text-anchor="middle" fill="#042f66" font-size="22" font-weight="800">
+            Vista
+          </text>
+          <text x="254" y="83" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="500">
+            Interfaz de usuario
+          </text>
+          <text x="254" y="102" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="500">
+            (UI)
+          </text>
+        </g>
+
+        <!-- =========================================================
+             2. NODO SUPERIOR DERECHO: CONTROLADOR
+             ========================================================= -->
+        <g class="nodo-animado" style="--delay: 0.35s">
+          <rect x="734" y="16" width="320" height="108" rx="14" fill="#cce6d7" stroke="#0f5132" stroke-width="2.2" />
+          
+          <!-- Icono Engranaje sólido -->
+          <g transform="translate(803, 70)">
+            <path d="M -6,-35 L 6,-35 L 8,-26 A 27,27 0 0,1 14,-23 L 22,-28 L 30,-20 L 25,-12 A 27,27 0 0,1 28,-6 L 37,-4 L 37,8 L 28,10 A 27,27 0 0,1 25,16 L 30,24 L 22,32 L 14,27 A 27,27 0 0,1 8,30 L 6,39 L -6,39 L -8,30 A 27,27 0 0,1 -14,27 L -22,32 L -30,24 L -25,16 A 27,27 0 0,1 -28,10 L -37,8 L -37,-4 L -28,-6 A 27,27 0 0,1 -25,-12 L -30,-20 L -22,-28 L -14,-23 A 27,27 0 0,1 -8,-26 Z"
+                  fill="#0f5132" />
+            <circle cx="0" cy="2" r="11" fill="#cce6d7" />
+          </g>
+
+          <text x="944" y="53" text-anchor="middle" fill="#0f5132" font-size="21.5" font-weight="800">
+            Controlador
+          </text>
+          <text x="944" y="81" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="500">
+            Coordina la lógica
+          </text>
+          <text x="944" y="101" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="500">
+            de la aplicación
+          </text>
+        </g>
+
+        <!-- =========================================================
+             3. CONEXIONES SUPERIORES (VISTA <-> CONTROLADOR)
+             ========================================================= -->
+        <!-- Flecha 1: Vista -> Controlador ("entrada del usuario") -->
+        <g class="conector-animado" style="--delay: 0.24s">
+          <text x="544" y="34" text-anchor="middle" fill="#042f66" font-size="14" font-weight="700">
+            entrada del usuario
+          </text>
+          <line x1="354" y1="47" x2="720" y2="47" stroke="#084298" stroke-width="3.2" stroke-linecap="round" />
+          <polyline points="711,41 722,47 711,53" fill="none" stroke="#084298" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+
+        <!-- Flecha 2: Controlador -> Vista ("selecciona y provee datos") -->
+        <g class="conector-animado" style="--delay: 0.48s">
+          <line x1="734" y1="92" x2="368" y2="92" stroke="#0f5132" stroke-width="3.2" stroke-linecap="round" />
+          <polyline points="377,86 366,92 377,98" fill="none" stroke="#0f5132" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <text x="544" y="118" text-anchor="middle" fill="#042f66" font-size="14" font-weight="700">
+            selecciona y provee datos
+          </text>
+        </g>
+
+        <!-- =========================================================
+             4. NODO CENTRAL: MODELO
+             ========================================================= -->
+        <g class="nodo-animado" style="--delay: 0.65s">
+          <rect x="364" y="226" width="362" height="98" rx="14" fill="#fbe4c9" stroke="#b45309" stroke-width="2.2" />
+          
+          <!-- Icono pila de 3 discos naranjas (Modelo de datos) -->
+          <g transform="translate(402, 241)">
+            <!-- Disco inferior -->
+            <path d="M 0,43 L 0,58 A 26,8 0 0,0 52,58 L 52,43 A 26,8 0 0,1 0,43 Z" fill="#b45309" />
+            <!-- Disco medio -->
+            <path d="M 0,25 L 0,40 A 26,8 0 0,0 52,40 L 52,25 A 26,8 0 0,1 0,25 Z" fill="#b45309" />
+            <!-- Disco superior con tapa clara -->
+            <path d="M 0,8 L 0,22 A 26,8 0 0,0 52,22 L 52,8 Z" fill="#b45309" />
+            <ellipse cx="26" cy="8" rx="26" ry="8" fill="#d97706" />
+          </g>
+
+          <text x="582" y="261" text-anchor="middle" fill="#b45309" font-size="22" font-weight="800">
+            Modelo
+          </text>
+          <text x="582" y="285" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="500">
+            Representa los datos y
+          </text>
+          <text x="582" y="304" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="500">
+            la lógica de negocio
+          </text>
+        </g>
+
+        <!-- =========================================================
+             5. CONEXIONES DIAGONALES HACIA Y DESDE EL MODELO
+             ========================================================= -->
+        <!-- Diagonal Izquierda: Vista -> Modelo ("invoca operaciones de negocio") -->
+        <g class="conector-animado" style="--delay: 0.78s">
+          <line x1="274" y1="132" x2="391" y2="220" stroke="#0f5132" stroke-width="3.2" stroke-linecap="round" />
+          <polyline points="380,219 392,221 387,210" fill="none" stroke="#0f5132" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <text x="458" y="188" text-anchor="middle" fill="#0f5132" font-size="13.5" font-weight="700">
+            invoca operaciones
+          </text>
+          <text x="458" y="207" text-anchor="middle" fill="#0f5132" font-size="13.5" font-weight="700">
+            de negocio
+          </text>
+        </g>
+
+        <!-- Diagonal Derecha 1: Controlador -> Modelo (verde) -->
+        <g class="conector-animado" style="--delay: 0.88s">
+          <line x1="774" y1="131" x2="657" y2="220" stroke="#0f5132" stroke-width="3.2" stroke-linecap="round" />
+          <polyline points="668,219 656,221 661,210" fill="none" stroke="#0f5132" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+
+        <!-- Diagonal Derecha 2: Modelo -> Controlador ("devuelve resultado" naranja) -->
+        <g class="conector-animado" style="--delay: 0.98s">
+          <line x1="688" y1="224" x2="811" y2="131" stroke="#b45309" stroke-width="3.2" stroke-linecap="round" />
+          <polyline points="800,132 812,130 807,141" fill="none" stroke="#b45309" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <text x="795" y="198" text-anchor="middle" fill="#b45309" font-size="13.5" font-weight="700">
+            devuelve
+          </text>
+          <text x="795" y="217" text-anchor="middle" fill="#b45309" font-size="13.5" font-weight="700">
+            resultado
+          </text>
+        </g>
+
+        <!-- =========================================================
+             6. CAPA DE PERSISTENCIA: ORM Y NOTA EXPLICATIVA
+             ========================================================= -->
+        <!-- Flecha bidireccional Modelo <-> ORM -->
+        <g class="conector-animado" style="--delay: 1.12s" fill="none" stroke="#475569" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="545" y1="333" x2="545" y2="362" />
+          <polyline points="540,340 545,331 550,340" />
+          <polyline points="540,355 545,364 550,355" />
+        </g>
+
+        <!-- Caja ORM -->
+        <g class="nodo-animado" style="--delay: 1.2s">
+          <rect x="475" y="368" width="140" height="50" rx="10" fill="#e2e4ec" stroke="#475569" stroke-width="1.8" />
+          <text x="545" y="399" text-anchor="middle" fill="#1e293b" font-size="18.5" font-weight="800">
+            ORM
+          </text>
+        </g>
+
+        <!-- Línea punteada y recuadro de nota del ORM -->
+        <g class="nodo-animado" style="--delay: 1.32s">
+          <line x1="615" y1="393" x2="726" y2="393" stroke="#64748b" stroke-width="2.2" stroke-dasharray="6 4" />
+          
+          <rect x="726" y="352" width="242" height="84" rx="10" fill="#eef0f8" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 4" />
+          <text x="847" y="381" text-anchor="middle" fill="#1e293b" font-size="13.5" font-weight="500">
+            El ORM traduce entre
+          </text>
+          <text x="847" y="400" text-anchor="middle" fill="#1e293b" font-size="13.5" font-weight="500">
+            objetos del modelo y filas
+          </text>
+          <text x="847" y="419" text-anchor="middle" fill="#1e293b" font-size="13.5" font-weight="500">
+            de la base de datos
+          </text>
+        </g>
+
+        <!-- =========================================================
+             7. BASE DE DATOS RELACIONAL
+             ========================================================= -->
+        <!-- Flecha bidireccional ORM <-> Base de datos relacional -->
+        <g class="conector-animado" style="--delay: 1.42s" fill="none" stroke="#475569" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="545" y1="424" x2="545" y2="453" />
+          <polyline points="540,431 545,422 550,431" />
+          <polyline points="540,446 545,455 550,446" />
+        </g>
+
+        <!-- Cilindro morado y etiqueta -->
+        <g class="nodo-animado" style="--delay: 1.5s">
+          <!-- Cuerpo del cilindro -->
+          <path d="M 505,470 L 505,534 A 40,12 0 0,0 585,534 L 585,470 Z" fill="#9b92c7" stroke="#1e1b4b" stroke-width="2" />
+          <!-- Divisiones horizontales curvas -->
+          <path d="M 505,491 A 40,12 0 0,0 585,491" fill="none" stroke="#1e1b4b" stroke-width="1.8" />
+          <path d="M 505,513 A 40,12 0 0,0 585,513" fill="none" stroke="#1e1b4b" stroke-width="1.8" />
+          <!-- Tapa superior del cilindro -->
+          <ellipse cx="545" cy="470" rx="40" ry="12" fill="#b4add9" stroke="#1e1b4b" stroke-width="2" />
+
+          <text x="545" y="572" text-anchor="middle" fill="#1e1b4b" font-size="16" font-weight="800">
+            Base de datos
+          </text>
+          <text x="545" y="593" text-anchor="middle" fill="#1e1b4b" font-size="16" font-weight="800">
+            relacional
+          </text>
+        </g>
+
+      </svg>
+    </div>
+  </main>
+
+  <script>
+    const btnReplay = document.getElementById('btnReplay');
+    const contenidoAnimado = document.getElementById('contenidoAnimado');
+
+    // Reinicia las animaciones de entrada sin recargar la página
+    btnReplay.addEventListener('click', () => {
+      try {
+        contenidoAnimado.style.display = 'none';
+        void contenidoAnimado.offsetWidth; // Fuerza reflujo del DOM
+        contenidoAnimado.style.display = 'block';
+      } catch (error) {
+        console.error('Error al reiniciar la animación:', error);
+      }
+    });
+  </script>
+
+</body>
+</html>
