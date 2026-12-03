@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarjetas Interactivas</title>
+  <!-- Importación de la fuente Poppins desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Variables de diseño para paleta elegante y luminosa */
+    :root {
+      --bg-gradient-1: #eef2f6;
+      --bg-gradient-2: #e3e8ef;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --border-subtle: #e2e8f0;
+
+      /* Colores de acento elegantes */
+      --accent-1: #007279;
+      --accent-2: #483C9A;
+      --accent-3: #27728F;
+      --accent-4: #0f766e;
+      --accent-5: #3730a3;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1.5rem;
+    }
+
+    /* Instrucción flotante elegante */
+    .instruction-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.65rem 1.35rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+      margin-bottom: 2.5rem;
+      letter-spacing: 0.2px;
+      user-select: none;
+    }
+
+    .instruction-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-1);
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.4); opacity: 0.4; }
+    }
+
+    /* Contenedor con distribución 3 arriba y 2 abajo centradas, con perspectiva 3D */
+    .cards-wrapper {
+      width: 100%;
+      max-width: 1140px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      perspective: 1600px;
+    }
+
+    .cards-row-top {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.75rem;
+    }
+
+    .cards-row-bottom {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.75rem;
+    }
+
+    /* Estilos base de cada tarjeta sin títulos ni adornos extra */
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 2.2rem 2rem;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.07),
+                  0 4px 10px -2px rgba(15, 23, 42, 0.03);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      user-select: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.35s ease,
+                  border-color 0.35s ease;
+    }
+
+    /* Barra superior sutil de color */
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+    }
+
+    .card-1::before { background: var(--accent-1); }
+    .card-2::before { background: var(--accent-2); }
+    .card-3::before { background: var(--accent-3); }
+    .card-4::before { background: var(--accent-4); }
+    .card-5::before { background: var(--accent-5); }
+
+    /* Efecto al pasar el cursor: zoom suave y leve inclinación */
+    .card:hover {
+      transform: scale(1.035) rotateZ(1.2deg) rotateY(4deg);
+      box-shadow: 0 22px 45px -12px rgba(15, 23, 42, 0.14);
+    }
+
+    .card:nth-child(even):hover {
+      transform: scale(1.035) rotateZ(-1.2deg) rotateY(-4deg);
+    }
+
+    .card-1:hover { border-color: rgba(0, 114, 121, 0.35); }
+    .card-2:hover { border-color: rgba(72, 60, 154, 0.35); }
+    .card-3:hover { border-color: rgba(39, 114, 143, 0.35); }
+    .card-4:hover { border-color: rgba(15, 118, 110, 0.35); }
+    .card-5:hover { border-color: rgba(55, 48, 163, 0.35); }
+
+    /* Animación de giro continuo en un solo tiempo como moneda al hacer clic */
+    .card.coin-spin {
+      animation: coinFlip 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes coinFlip {
+      from {
+        transform: scale(1.035) rotateY(0deg);
+      }
+      to {
+        transform: scale(1.035) rotateY(360deg);
+      }
+    }
+
+    /* Texto limpio de cada tarjeta */
+    .card-text {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--text-main);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 920px) {
+      .cards-row-top,
+      .cards-row-bottom {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 1.75rem 1.5rem;
+      }
+      .card-text {
+        font-size: 0.94rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Píldora de instrucción superior -->
+  <div class="instruction-pill">
+    <span class="instruction-dot"></span>
+    <span>Haga clic en una tarjeta para girarla</span>
+  </div>
+
+  <!-- Contenedor principal de las 5 tarjetas -->
+  <main class="cards-wrapper">
+
+    <!-- Fila superior: 3 tarjetas -->
+    <div class="cards-row-top">
+      <article class="card card-1" data-tone="523.25">
+        <p class="card-text">Distinguir HTML, CSS y JavaScript o TypeScript, y explicar qué papel cumple cada uno en una interfaz web.</p>
+      </article>
+
+      <article class="card card-2" data-tone="587.33">
+        <p class="card-text">Aplicar APIs REST y GraphQL a la comunicación entre servicios de una arquitectura web.</p>
+      </article>
+
+      <article class="card card-3" data-tone="659.25">
+        <p class="card-text">Diseñar un esquema verificable para el intercambio de datos entre sistemas con JSON Schema u otra tecnología equivalente.</p>
+      </article>
+    </div>
+
+    <!-- Fila inferior: 2 tarjetas -->
+    <div class="cards-row-bottom">
+      <article class="card card-4" data-tone="739.99">
+        <p class="card-text">Implementar el patrón Modelo-Vista-Controlador, o una variante reconocida, separando presentación, lógica de negocio y modelo de datos.</p>
+      </article>
+
+      <article class="card card-5" data-tone="783.99">
+        <p class="card-text">Justificar la elección de un framework de front-end o de back-end frente a alternativas con criterios técnicos verificables.</p>
+      </article>
+    </div>
+
+  </main>
+
+  <script>
+    // Contexto de audio global para sintetizar el efecto sonoro sin archivos externos
+    let audioCtx = null;
+
+    /**
+     * Genera un sonido armónico elegante mediante Web Audio API
+     * @param {number} baseFreq - Frecuencia base en Hz asignada a cada tarjeta
+     */
+    function playElegantChime(baseFreq) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(baseFreq, now);
+        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.25, now + 0.18);
+
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(baseFreq * 1.5, now);
+
+        gainNode.gain.setValueAtTime(0.001, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.09, now + 0.03);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+        osc1.connect(gainNode);
+        osc2.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.46);
+        osc2.stop(now + 0.46);
+      } catch (error) {
+        console.warn('Audio no disponible en este contexto:', error);
+      }
+    }
+
+    // Asignación de eventos de clic a cada tarjeta
+    const cards = document.querySelectorAll('.card');
+
+    cards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const freq = parseFloat(card.getAttribute('data-tone')) || 587.33;
+        playElegantChime(freq);
+
+        // Reinicia y ejecuta la animación de giro continuo en un solo tiempo
+        card.classList.remove('coin-spin');
+        void card.offsetWidth;
+        card.classList.add('coin-spin');
+      });
+
+      card.addEventListener('animationend', () => {
+        card.classList.remove('coin-spin');
+      });
+    });
+  </script>
+
+</body>
+</html>
