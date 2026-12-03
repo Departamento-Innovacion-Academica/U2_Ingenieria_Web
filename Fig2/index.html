@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monolito, Monolito Modular y Microservicios</title>
+  <!-- Carga de la tipografía Poppins desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Reinicio global y aplicación uniforme de Poppins */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #ffffff;
+      padding: 20px;
+    }
+
+    /* Tarjeta contenedora principal */
+    .diagrama-contenedor {
+      position: relative;
+      width: 100%;
+      max-width: 1140px;
+      background-color: #f4f4f4;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 62px 26px 26px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    /* Barra superior con instrucción flotante y botón de repetición */
+    .barra-superior {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .instruccion-flotante {
+      pointer-events: auto;
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-left: 3.5px solid #042f66;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(4, 47, 102, 0.07);
+      animation: floatInstruction 3.2s ease-in-out infinite;
+    }
+
+    .instruccion-flotante strong {
+      color: #042f66;
+      font-weight: 700;
+    }
+
+    .instruccion-icono {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      background-color: #e2e8f0;
+      color: #042f66;
+      border-radius: 50%;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    @keyframes floatInstruction {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-3px);
+      }
+    }
+
+    .btn-replay {
+      pointer-events: auto;
+      background-color: #ffffff;
+      color: #042f66;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-replay:hover {
+      background-color: #042f66;
+      color: #ffffff;
+      border-color: #042f66;
+    }
+
+    .btn-replay:active {
+      transform: scale(0.96);
+    }
+
+    /* Lienzo SVG responsivo */
+    .svg-arquitectura {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Animaciones de entrada secuencial con zoom leve y suave */
+    .bloque-animado {
+      opacity: 0;
+      cursor: default;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: zoomNodeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.1s) forwards;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+    }
+
+    .bloque-animado:hover {
+      transform: scale(1.028);
+      filter: drop-shadow(0 6px 14px rgba(4, 47, 102, 0.12));
+    }
+
+    .elemento-suave {
+      opacity: 0;
+      animation: fadeElementIn 0.5s ease-out var(--delay, 0.2s) forwards;
+    }
+
+    @keyframes zoomNodeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeElementIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .diagrama-contenedor {
+        padding-top: 86px;
+      }
+      .barra-superior {
+        flex-direction: column-reverse;
+        align-items: flex-end;
+        gap: 6px;
+      }
+      .instruccion-flotante {
+        align-self: stretch;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="diagrama-contenedor" role="img" aria-label="Diagrama comparativo de evolución arquitectónica: Monolito, Monolito modular y Microservicios">
+    <!-- Barra superior con instrucción flotante y botón de repetición -->
+    <div class="barra-superior">
+      <div class="instruccion-flotante" role="status" aria-live="polite">
+        <span class="instruccion-icono" aria-hidden="true">i</span>
+        <span>Haga clic sobre el botón <strong>'Repetir animación'</strong> para visualizar nuevamente la evolución arquitectónica.</span>
+      </div>
+
+      <button class="btn-replay" id="btnReplay" title="Volver a reproducir la animación">
+        ↻ Repetir animación
+      </button>
+    </div>
+
+    <div id="contenidoAnimado">
+      <svg class="svg-arquitectura" viewBox="0 0 1100 410" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Degradado para las flechas azules de transición entre etapas -->
+          <linearGradient id="gradFlechaEtapa" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#4d88c9" />
+            <stop offset="100%" stop-color="#0b3b75" />
+          </linearGradient>
+
+          <!-- Degradado progresivo para la flecha inferior de complejidad operativa -->
+          <linearGradient id="gradComplejidad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#d9e7f7" />
+            <stop offset="35%" stop-color="#6096d1" />
+            <stop offset="100%" stop-color="#042f66" />
+          </linearGradient>
+        </defs>
+
+        <!-- =========================================================
+             COLUMNA 1: MONOLITO
+             ========================================================= -->
+        <g class="elemento-suave" style="--delay: 0.08s">
+          <text x="165" y="42" text-anchor="middle" fill="#042f66" font-size="24" font-weight="700">
+            Monolito
+          </text>
+        </g>
+
+        <g class="bloque-animado" style="--delay: 0.18s">
+          <rect x="20" y="66" width="290" height="196" rx="10" fill="#92c2ec" stroke="#b0bec5" stroke-width="1.2" />
+          <text x="165" y="158" text-anchor="middle" fill="#042f66" font-size="18.5" font-weight="700">
+            Aplicación
+          </text>
+          <text x="165" y="184" text-anchor="middle" fill="#042f66" font-size="18.5" font-weight="700">
+            (un solo proceso)
+          </text>
+        </g>
+
+        <g class="elemento-suave" style="--delay: 0.3s">
+          <text x="165" y="290" text-anchor="middle" fill="#042f66" font-size="13" font-weight="500">
+            Un único despliegue, una sola unidad
+          </text>
+          <text x="165" y="309" text-anchor="middle" fill="#042f66" font-size="13" font-weight="500">
+            de escalamiento.
+          </text>
+        </g>
+
+        <!-- Flecha de transición 1 -> 2 -->
+        <g class="elemento-suave" style="--delay: 0.42s">
+          <polygon points="326,154 349,154 349,141 367,164 349,187 349,174 326,174" fill="url(#gradFlechaEtapa)" />
+        </g>
+
+        <!-- =========================================================
+             COLUMNA 2: MONOLITO MODULAR
+             ========================================================= -->
+        <g class="elemento-suave" style="--delay: 0.52s">
+          <text x="530" y="42" text-anchor="middle" fill="#042f66" font-size="24" font-weight="700">
+            Monolito modular
+          </text>
+        </g>
+
+        <g class="bloque-animado" style="--delay: 0.62s">
+          <!-- Contenedor único del monolito modular -->
+          <rect x="385" y="66" width="290" height="196" rx="10" fill="#dce9f8" stroke="#b0bec5" stroke-width="1.2" />
+          
+          <!-- Fronteras lógicas internas (líneas discontinuas) -->
+          <line x1="530" y1="68" x2="530" y2="260" stroke="#042f66" stroke-width="2" stroke-dasharray="4 4" />
+          <line x1="387" y1="164" x2="673" y2="164" stroke="#042f66" stroke-width="2" stroke-dasharray="4 4" />
+
+          <!-- Etiquetas de los 4 módulos -->
+          <text x="457" y="121" text-anchor="middle" fill="#042f66" font-size="15.5" font-weight="700">
+            Módulo A
+          </text>
+          <text x="602" y="121" text-anchor="middle" fill="#042f66" font-size="15.5" font-weight="700">
+            Módulo B
+          </text>
+          <text x="457" y="218" text-anchor="middle" fill="#042f66" font-size="15.5" font-weight="700">
+            Módulo C
+          </text>
+          <text x="602" y="218" text-anchor="middle" fill="#042f66" font-size="15.5" font-weight="700">
+            Módulo D
+          </text>
+        </g>
+
+        <g class="elemento-suave" style="--delay: 0.74s">
+          <text x="530" y="290" text-anchor="middle" fill="#042f66" font-size="13" font-weight="500">
+            Un único despliegue, módulos internos
+          </text>
+          <text x="530" y="309" text-anchor="middle" fill="#042f66" font-size="13" font-weight="500">
+            con fronteras lógicas.
+          </text>
+        </g>
+
+        <!-- Flecha de transición 2 -> 3 -->
+        <g class="elemento-suave" style="--delay: 0.86s">
+          <polygon points="691,154 714,154 714,141 732,164 714,187 714,174 691,174" fill="url(#gradFlechaEtapa)" />
+        </g>
+
+        <!-- =========================================================
+             COLUMNA 3: MICROSERVICIOS
+             ========================================================= -->
+        <g class="elemento-suave" style="--delay: 0.96s">
+          <text x="905" y="42" text-anchor="middle" fill="#042f66" font-size="24" font-weight="700">
+            Microservicios
+          </text>
+        </g>
+
+        <!-- Líneas de comunicación API entre microservicios -->
+        <g class="elemento-suave" style="--delay: 1.18s">
+          <!-- API Superior (A <-> B) -->
+          <line x1="862" y1="102" x2="928" y2="102" stroke="#042f66" stroke-width="2" />
+          <text x="895" y="94" text-anchor="middle" fill="#042f66" font-size="11" font-weight="700">API</text>
+
+          <!-- API Inferior (C <-> D) -->
+          <line x1="862" y1="226" x2="928" y2="226" stroke="#042f66" stroke-width="2" />
+          <text x="895" y="218" text-anchor="middle" fill="#042f66" font-size="11" font-weight="700">API</text>
+
+          <!-- API Izquierda (A <-> C) -->
+          <line x1="817" y1="140" x2="817" y2="188" stroke="#042f66" stroke-width="2" />
+          <text x="826" y="168" text-anchor="start" fill="#042f66" font-size="11" font-weight="700">API</text>
+
+          <!-- API Derecha (B <-> D) -->
+          <line x1="973" y1="140" x2="973" y2="188" stroke="#042f66" stroke-width="2" />
+          <text x="982" y="168" text-anchor="start" fill="#042f66" font-size="11" font-weight="700">API</text>
+        </g>
+
+        <!-- Microservicio A + Base de datos propia -->
+        <g class="bloque-animado" style="--delay: 1.06s">
+          <!-- Cilindro BD izquierda superior -->
+          <path d="M 738,91 L 738,115 A 13,4.2 0 0,0 764,115 L 764,91 Z" fill="#92c2ec" stroke="#042f66" stroke-width="1.4" />
+          <ellipse cx="751" cy="91" rx="13" ry="4.2" fill="#b3d6f5" stroke="#042f66" stroke-width="1.4" />
+          <line x1="764" y1="103" x2="776" y2="103" stroke="#042f66" stroke-width="1.8" />
+
+          <!-- Caja Módulo A -->
+          <rect x="776" y="66" width="82" height="72" rx="8" fill="#92c2ec" stroke="#b0bec5" stroke-width="1.1" />
+          <text x="817" y="98" text-anchor="middle" fill="#042f66" font-size="12.5" font-weight="700">Módulo A</text>
+          <text x="817" y="114" text-anchor="middle" fill="#042f66" font-size="12" font-weight="600">(servicio)</text>
+        </g>
+
+        <!-- Microservicio B + Base de datos propia -->
+        <g class="bloque-animado" style="--delay: 1.14s">
+          <!-- Caja Módulo B -->
+          <rect x="932" y="66" width="82" height="72" rx="8" fill="#92c2ec" stroke="#b0bec5" stroke-width="1.1" />
+          <text x="973" y="98" text-anchor="middle" fill="#042f66" font-size="12.5" font-weight="700">Módulo B</text>
+          <text x="973" y="114" text-anchor="middle" fill="#042f66" font-size="12" font-weight="600">(servicio)</text>
+
+          <!-- Cilindro BD derecha superior -->
+          <line x1="1014" y1="103" x2="1026" y2="103" stroke="#042f66" stroke-width="1.8" />
+          <path d="M 1026,91 L 1026,115 A 13,4.2 0 0,0 1052,115 L 1052,91 Z" fill="#92c2ec" stroke="#042f66" stroke-width="1.4" />
+          <ellipse cx="1039" cy="91" rx="13" ry="4.2" fill="#b3d6f5" stroke="#042f66" stroke-width="1.4" />
+        </g>
+
+        <!-- Microservicio C + Base de datos propia -->
+        <g class="bloque-animado" style="--delay: 1.22s">
+          <!-- Cilindro BD izquierda inferior -->
+          <path d="M 738,215 L 738,239 A 13,4.2 0 0,0 764,239 L 764,215 Z" fill="#92c2ec" stroke="#042f66" stroke-width="1.4" />
+          <ellipse cx="751" cy="215" rx="13" ry="4.2" fill="#b3d6f5" stroke="#042f66" stroke-width="1.4" />
+          <line x1="764" y1="227" x2="776" y2="227" stroke="#042f66" stroke-width="1.8" />
+
+          <!-- Caja Módulo C -->
+          <rect x="776" y="190" width="82" height="72" rx="8" fill="#92c2ec" stroke="#b0bec5" stroke-width="1.1" />
+          <text x="817" y="222" text-anchor="middle" fill="#042f66" font-size="12.5" font-weight="700">Módulo C</text>
+          <text x="817" y="238" text-anchor="middle" fill="#042f66" font-size="12" font-weight="600">(servicio)</text>
+        </g>
+
+        <!-- Microservicio D + Base de datos propia -->
+        <g class="bloque-animado" style="--delay: 1.3s">
+          <!-- Caja Módulo D -->
+          <rect x="932" y="190" width="82" height="72" rx="8" fill="#92c2ec" stroke="#b0bec5" stroke-width="1.1" />
+          <text x="973" y="222" text-anchor="middle" fill="#042f66" font-size="12.5" font-weight="700">Módulo D</text>
+          <text x="973" y="238" text-anchor="middle" fill="#042f66" font-size="12" font-weight="600">(servicio)</text>
+
+          <!-- Cilindro BD derecha inferior -->
+          <line x1="1014" y1="227" x2="1026" y2="227" stroke="#042f66" stroke-width="1.8" />
+          <path d="M 1026,215 L 1026,239 A 13,4.2 0 0,0 1052,239 L 1052,215 Z" fill="#92c2ec" stroke="#042f66" stroke-width="1.4" />
+          <ellipse cx="1039" cy="215" rx="13" ry="4.2" fill="#b3d6f5" stroke="#042f66" stroke-width="1.4" />
+        </g>
+
+        <g class="elemento-suave" style="--delay: 1.4s">
+          <text x="895" y="290" text-anchor="middle" fill="#042f66" font-size="13" font-weight="500">
+            Despliegues independientes, cada servicio
+          </text>
+          <text x="895" y="309" text-anchor="middle" fill="#042f66" font-size="13" font-weight="500">
+            con su propia base de datos (pueden comunicarse
+          </text>
+          <text x="895" y="328" text-anchor="middle" fill="#042f66" font-size="13" font-weight="500">
+            mediante APIs).
+          </text>
+        </g>
+
+        <!-- =========================================================
+             EJE INFERIOR: MAYOR COMPLEJIDAD OPERATIVA
+             ========================================================= -->
+        <g class="elemento-suave" style="--delay: 1.52s">
+          <rect x="24" y="352" width="1032" height="5" fill="url(#gradComplejidad)" />
+          <polygon points="1054,344 1072,354.5 1054,365" fill="#042f66" />
+          <text x="530" y="388" text-anchor="middle" fill="#042f66" font-size="16" font-weight="700">
+            Mayor complejidad operativa
+          </text>
+        </g>
+
+      </svg>
+    </div>
+  </main>
+
+  <script>
+    const btnReplay = document.getElementById('btnReplay');
+    const contenidoAnimado = document.getElementById('contenidoAnimado');
+
+    // Reinicia las animaciones de entrada sin recargar la página
+    btnReplay.addEventListener('click', () => {
+      try {
+        contenidoAnimado.style.display = 'none';
+        void contenidoAnimado.offsetWidth; // Fuerza reflujo del DOM
+        contenidoAnimado.style.display = 'block';
+      } catch (error) {
+        console.error('Error al reiniciar la animación:', error);
+      }
+    });
+  </script>
+
+</body>
+</html>
