@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arquitectura Frontend - HTML, CSS y JavaScript / TypeScript</title>
+  <!-- Carga de la tipografía Poppins desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Reinicio global y aplicación uniforme de Poppins */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #ffffff;
+      padding: 20px;
+    }
+
+    /* Tarjeta contenedora principal */
+    .diagrama-contenedor {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      background-color: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 64px 28px 32px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    /* Barra superior con instrucción flotante y botón de control */
+    .barra-superior {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .instruccion-flotante {
+      pointer-events: auto;
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-left: 3.5px solid #042f66;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(4, 47, 102, 0.07);
+      animation: floatInstruction 3.2s ease-in-out infinite;
+    }
+
+    .instruccion-flotante strong {
+      color: #042f66;
+      font-weight: 700;
+    }
+
+    .instruccion-icono {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      background-color: #e2e8f0;
+      color: #042f66;
+      border-radius: 50%;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    @keyframes floatInstruction {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-3px);
+      }
+    }
+
+    .btn-replay {
+      pointer-events: auto;
+      background-color: #ffffff;
+      color: #042f66;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-replay:hover {
+      background-color: #042f66;
+      color: #ffffff;
+      border-color: #042f66;
+    }
+
+    .btn-replay:active {
+      transform: scale(0.96);
+    }
+
+    /* Lienzo SVG responsivo */
+    .svg-capas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Animaciones de entrada secuencial con zoom leve y suave */
+    .capa-animada {
+      opacity: 0;
+      cursor: default;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: zoomNodeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.1s) forwards;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+    }
+
+    .capa-animada:hover {
+      transform: scale(1.022);
+      filter: drop-shadow(0 6px 14px rgba(4, 47, 102, 0.12));
+    }
+
+    .elemento-conector {
+      opacity: 0;
+      animation: fadeElementIn 0.45s ease-out var(--delay, 0.4s) forwards;
+    }
+
+    @keyframes zoomNodeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeElementIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .diagrama-contenedor {
+        padding-top: 86px;
+      }
+      .barra-superior {
+        flex-direction: column-reverse;
+        align-items: flex-end;
+        gap: 6px;
+      }
+      .instruccion-flotante {
+        align-self: stretch;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="diagrama-contenedor" role="img" aria-label="Diagrama de relación entre HTML, CSS y JavaScript/TypeScript para generar el documento renderizado en el navegador">
+    <!-- Barra superior con instrucción flotante y botón de repetición -->
+    <div class="barra-superior">
+      <div class="instruccion-flotante" role="status" aria-live="polite">
+        <span class="instruccion-icono" aria-hidden="true">i</span>
+        <span>Haga clic sobre el botón <strong>'Repetir animación'</strong> para visualizar nuevamente la integración de capas.</span>
+      </div>
+
+      <button class="btn-replay" id="btnReplay" title="Volver a reproducir la animación">
+        ↻ Repetir animación
+      </button>
+    </div>
+
+    <div id="contenidoAnimado">
+      <svg class="svg-capas" viewBox="0 0 1060 460" xmlns="http://www.w3.org/2000/svg">
+        
+        <!-- =========================================================
+             1. CAPA SUPERIOR: HTML (ESTRUCTURA SEMÁNTICA)
+             ========================================================= -->
+        <g class="capa-animada" style="--delay: 0.12s">
+          <rect x="20" y="24" width="760" height="96" rx="12" fill="#dce0e5" stroke="#8d96a0" stroke-width="2.2" />
+          <text x="400" y="69" text-anchor="middle" fill="#04294f" font-size="31" font-weight="700">
+            HTML
+          </text>
+          <text x="400" y="100" text-anchor="middle" fill="#04294f" font-size="21" font-weight="500">
+            Estructura semántica
+          </text>
+        </g>
+
+        <!-- =========================================================
+             2. CAPA INTERMEDIA: CSS (PRESENTACIÓN VISUAL)
+             ========================================================= -->
+        <g class="capa-animada" style="--delay: 0.32s">
+          <rect x="20" y="178" width="760" height="100" rx="12" fill="#cde4fd" stroke="#6aa5e8" stroke-width="2.2" />
+          <text x="400" y="224" text-anchor="middle" fill="#04294f" font-size="31" font-weight="700">
+            CSS
+          </text>
+          <text x="400" y="255" text-anchor="middle" fill="#04294f" font-size="21" font-weight="500">
+            Presentación visual
+          </text>
+        </g>
+
+        <!-- =========================================================
+             3. CAPA INFERIOR: JAVASCRIPT / TYPESCRIPT
+             ========================================================= -->
+        <g class="capa-animada" style="--delay: 0.52s">
+          <rect x="20" y="338" width="760" height="94" rx="12" fill="#cde7cf" stroke="#6eb678" stroke-width="2.2" />
+          <text x="400" y="382" text-anchor="middle" fill="#04294f" font-size="29" font-weight="700">
+            JavaScript / TypeScript
+          </text>
+          <text x="400" y="413" text-anchor="middle" fill="#04294f" font-size="21" font-weight="500">
+            Comportamiento dinámico
+          </text>
+        </g>
+
+        <!-- =========================================================
+             4. FLECHAS Y RELACIONES ENTRE CAPAS
+             ========================================================= -->
+        <!-- Flecha 1: CSS -> HTML ("da forma visual a") -->
+        <g class="elemento-conector" style="--delay: 0.72s">
+          <line x1="386" y1="178" x2="386" y2="138" stroke="#042f66" stroke-width="4" stroke-linecap="round" />
+          <polygon points="386,123 374,145 398,145" fill="#042f66" />
+          <text x="406" y="156" text-anchor="start" fill="#04294f" font-size="16" font-weight="700">
+            da forma visual a
+          </text>
+        </g>
+
+        <!-- Flecha 2: JS/TS -> CSS ("manipula y responde sobre") -->
+        <g class="elemento-conector" style="--delay: 0.88s">
+          <line x1="215" y1="338" x2="215" y2="296" stroke="#042f66" stroke-width="4" stroke-linecap="round" />
+          <polygon points="215,281 203,303 227,303" fill="#042f66" />
+          <text x="408" y="315" text-anchor="middle" fill="#04294f" font-size="16" font-weight="700">
+            manipula y responde sobre
+          </text>
+        </g>
+
+        <!-- Flecha 3: JS/TS -> HTML (Flecha larga atravesando CSS) -->
+        <g class="elemento-conector" style="--delay: 1.02s">
+          <line x1="650" y1="338" x2="650" y2="138" stroke="#042f66" stroke-width="4" stroke-linecap="round" />
+          <polygon points="650,123 638,145 662,145" fill="#042f66" />
+        </g>
+
+        <!-- =========================================================
+             5. LLAVE AGRUPADORA DERECHA (BRACE)
+             ========================================================= -->
+        <g class="elemento-conector" style="--delay: 1.18s">
+          <path d="M 792,24 C 812,24 814,48 814,82 L 814,174 C 814,198 822,208 838,208 C 822,208 814,218 814,242 L 814,374 C 814,408 812,432 792,432"
+                fill="none" stroke="#04294f" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+
+        <!-- =========================================================
+             6. DOCUMENTO RENDERIZADO EN EL NAVEGADOR (ICONO Y TEXTO)
+             ========================================================= -->
+        <g class="capa-animada" style="--delay: 1.32s">
+          <!-- Contorno de hoja con esquina doblada -->
+          <path d="M 892,116 L 976,116 L 1018,158 L 1018,266 A 8,8 0 0 1 1010,274 L 892,274 A 8,8 0 0 1 884,266 L 884,124 A 8,8 0 0 1 892,116 Z"
+                fill="#ffffff" stroke="#04294f" stroke-width="4.8" stroke-linejoin="round" />
+          <!-- Pliegue superior derecho -->
+          <path d="M 976,116 L 976,152 A 6,6 0 0 0 982,158 L 1018,158"
+                fill="none" stroke="#04294f" stroke-width="4.8" stroke-linejoin="round" />
+          
+          <!-- Líneas internas del documento -->
+          <line x1="912" y1="184" x2="988" y2="184" stroke="#04294f" stroke-width="5" stroke-linecap="round" />
+          <line x1="912" y1="208" x2="988" y2="208" stroke="#04294f" stroke-width="5" stroke-linecap="round" />
+          <line x1="912" y1="232" x2="964" y2="232" stroke="#04294f" stroke-width="5" stroke-linecap="round" />
+
+          <!-- Etiqueta descriptiva inferior -->
+          <text x="951" y="310" text-anchor="middle" fill="#04294f" font-size="20" font-weight="700">
+            Documento
+          </text>
+          <text x="951" y="335" text-anchor="middle" fill="#04294f" font-size="20" font-weight="700">
+            renderizado en
+          </text>
+          <text x="951" y="360" text-anchor="middle" fill="#04294f" font-size="20" font-weight="700">
+            el navegador
+          </text>
+        </g>
+
+      </svg>
+    </div>
+  </main>
+
+  <script>
+    const btnReplay = document.getElementById('btnReplay');
+    const contenidoAnimado = document.getElementById('contenidoAnimado');
+
+    // Reinicia las animaciones de entrada sin recargar la página
+    btnReplay.addEventListener('click', () => {
+      try {
+        contenidoAnimado.style.display = 'none';
+        void contenidoAnimado.offsetWidth; // Fuerza reflujo del DOM
+        contenidoAnimado.style.display = 'block';
+      } catch (error) {
+        console.error('Error al reiniciar la animación:', error);
+      }
+    });
+  </script>
+
+</body>
+</html>
