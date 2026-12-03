@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Componente TarjetaProducto.tsx (React + TypeScript)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins (400, 500, 600) y JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        inst: {
+                            dark: '#004F67',
+                            main: '#00779A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Regla estricta: sin cursivas en toda la aplicación */
+        * {
+            font-style: normal !important;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #F8FAFC;
+            color: #1E293B;
+        }
+
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-ligatures: none;
+        }
+
+        /* Colores de resaltado de sintaxis claro fieles a la imagen de referencia */
+        .tok-comment { color: #6e7781; }
+        .tok-keyword { color: #cf222e; font-weight: 500; } /* import, from, interface, export, function, const, if, return */
+        .tok-type    { color: #d97706; } /* string, number, boolean, void */
+        .tok-func    { color: #8250df; } /* PropiedadesTarjetaProducto, TarjetaProducto, useState, manejarClic, alAgregarAlCarrito, toLocaleString */
+        .tok-string  { color: #0a3069; } /* cadenas entre comillas */
+        .tok-prop    { color: #0550ae; } /* propiedades de interfaz/objeto y booleanos true/false */
+        .tok-plain   { color: #24292f; }
+
+        /* Transiciones e interacción de los bloques lógicos */
+        .code-wrapper {
+            background-color: #f5f6f8;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 12px 32px -8px rgba(0, 79, 103, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+        }
+
+        .code-block {
+            position: relative;
+            border-left: 3px solid transparent;
+            border-radius: 6px;
+            transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        /* Atenuación sutil de bloques no activos cuando el usuario explora el código */
+        .code-wrapper.has-hover .code-block:not(.is-active) {
+            opacity: 0.62;
+        }
+
+        /* Sombreado activo en tonos institucionales #00779A */
+        .code-block.is-active {
+            background-color: rgba(0, 119, 154, 0.08);
+            border-left-color: #00779A;
+            opacity: 1;
+        }
+
+        /* Tooltip flotante con Glassmorphism suave */
+        #cursorTooltip {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            pointer-events: none;
+            width: max-content;
+            max-width: min(340px, calc(100vw - 24px));
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 119, 154, 0.28);
+            box-shadow: 0 14px 30px -6px rgba(0, 79, 103, 0.18), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+            border-radius: 14px;
+            padding: 14px 16px;
+            opacity: 0;
+            transform: translate3d(0, 0, 0) scale(0.97);
+            transition: opacity 0.16s ease, transform 0.16s ease;
+            text-align: left;
+        }
+
+        #cursorTooltip.visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        /* Animación flotante sutil para la píldora de instrucción */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .floating-pill {
+            animation: gentleFloat 3.6s ease-in-out infinite;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 119, 154, 0.25);
+            box-shadow: 0 6px 20px -4px rgba(0, 79, 103, 0.12);
+        }
+
+        /* Barra de desplazamiento limpia para pantallas estrechas */
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 119, 154, 0.25);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 md:p-10 selection:bg-[#00779A]/20 selection:text-[#004F67]">
+
+    <!-- Contenedor único y centrado con la instrucción flotante en la parte superior -->
+    <main class="w-full max-w-4xl my-auto flex flex-col items-center gap-4 sm:gap-5">
+        <!-- Instrucción flotante en píldora sutil ubicada arriba del código -->
+        <div class="floating-pill z-40 px-4 py-2 rounded-full flex items-center gap-2.5 text-xs sm:text-[13px] font-medium text-[#004F67] select-none text-center">
+            <span class="w-2 h-2 rounded-full bg-[#00779A] shrink-0"></span>
+            <span>Pase el cursor sobre cada sección del código para explorar su funcionamiento</span>
+        </div>
+
+        <div id="codeWrapper" class="code-wrapper w-full rounded-2xl p-3 sm:p-5 md:p-6 overflow-x-auto">
+            <div id="codeBlocksContainer" class="code-font text-[12.5px] sm:text-[13.5px] md:text-[14px] leading-[1.68] min-w-max">
+                <!-- Los 7 bloques lógicos se renderizan exactamente desde JavaScript -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Tooltip flotante dinámico que sigue el puntero del ratón -->
+    <div id="cursorTooltip" role="tooltip" aria-hidden="true">
+        <div class="flex items-center gap-2 mb-1.5">
+            <span id="tooltipBadge" class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#00779A]/12 text-[#004F67]">
+                Bloque 1
+            </span>
+            <h3 id="tooltipTitle" class="text-[13.5px] font-semibold text-[#004F67] leading-snug">
+                Título del bloque
+            </h3>
+        </div>
+        <p id="tooltipDescription" class="text-[12.5px] font-normal text-slate-600 leading-relaxed">
+            Explicación detallada del bloque seleccionado.
+        </p>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * DEFINICIÓN DE LOS 6 BLOQUES LÓGICOS DE TarjetaProducto.tsx
+         * ============================================================================
+         */
+        const codeBlocksData = [
+            {
+                badge: 'Bloque 1 · Líneas 1–4',
+                title: 'Encabezado e importaciones',
+                description: 'Identifica el archivo TypeScript con soporte JSX (tsx), importa el hook useState desde la biblioteca principal de React para gestionar estado local y carga la hoja de estilos mediante CSS Modules para evitar colisiones de clases.',
+                spacerAfter: true,
+                lines: [
+                    '<span class="tok-plain">tsx</span>',
+                    '',
+                    '<span class="tok-keyword">import</span> <span class="tok-plain">{ useState }</span> <span class="tok-keyword">from</span> <span class="tok-string">"react"</span><span class="tok-plain">;</span>',
+                    '<span class="tok-keyword">import</span> <span class="tok-plain">styles</span> <span class="tok-keyword">from</span> <span class="tok-string">"./TarjetaProducto.module.css"</span><span class="tok-plain">;</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 2 · Líneas 6–11',
+                title: 'Contrato de propiedades (Interface)',
+                description: 'Define en TypeScript la estructura estricta de los datos que recibe el componente: el nombre como texto, el precio numérico, el indicador booleano de disponibilidad y la función callback alAgregarAlCarrito.',
+                spacerAfter: true,
+                lines: [
+                    '<span class="tok-keyword">interface</span> <span class="tok-func">PropiedadesTarjetaProducto</span> <span class="tok-plain">{</span>',
+                    '  <span class="tok-prop">nombre</span><span class="tok-plain">:</span> <span class="tok-type">string</span><span class="tok-plain">;</span>',
+                    '  <span class="tok-prop">precio</span><span class="tok-plain">:</span> <span class="tok-type">number</span><span class="tok-plain">;</span>',
+                    '  <span class="tok-prop">disponible</span><span class="tok-plain">:</span> <span class="tok-type">boolean</span><span class="tok-plain">;</span>',
+                    '  <span class="tok-prop">alAgregarAlCarrito</span><span class="tok-plain">: (</span><span class="tok-prop">nombre</span><span class="tok-plain">:</span> <span class="tok-type">string</span><span class="tok-plain">) =&gt;</span> <span class="tok-type">void</span><span class="tok-plain">;</span>',
+                    '<span class="tok-plain">}</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 3 · Líneas 13–18',
+                title: 'Firma del componente y desestructuración',
+                description: 'Declara y exporta el componente funcional TarjetaProducto, extrayendo directamente cada propiedad del objeto de entrada bajo la validación de tipos de PropiedadesTarjetaProducto.',
+                spacerAfter: false,
+                lines: [
+                    '<span class="tok-keyword">export function</span> <span class="tok-func">TarjetaProducto</span><span class="tok-plain">({</span>',
+                    '  <span class="tok-plain">nombre,</span>',
+                    '  <span class="tok-plain">precio,</span>',
+                    '  <span class="tok-plain">disponible,</span>',
+                    '  <span class="tok-plain">alAgregarAlCarrito,</span>',
+                    '<span class="tok-plain">}:</span> <span class="tok-func">PropiedadesTarjetaProducto</span><span class="tok-plain">) {</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 4 · Línea 19',
+                title: 'Estado local con useState',
+                description: 'Crea la variable de estado booleana agregado inicializada en false junto con su función actualizadora setAgregado, permitiendo que el componente recuerde si el usuario ya añadió el artículo.',
+                spacerAfter: true,
+                lines: [
+                    '  <span class="tok-keyword">const</span> <span class="tok-plain">[agregado, setAgregado] =</span> <span class="tok-func">useState</span><span class="tok-plain">(</span><span class="tok-prop">false</span><span class="tok-plain">);</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 5 · Líneas 21–25',
+                title: 'Manejador de eventos de clic',
+                description: 'Aplica primero una cláusula de guarda para detener la ejecución si el producto no está disponible; luego notifica al componente padre invocando alAgregarAlCarrito(nombre) y marca el estado local como true.',
+                spacerAfter: true,
+                lines: [
+                    '  <span class="tok-keyword">function</span> <span class="tok-func">manejarClic</span><span class="tok-plain">() {</span>',
+                    '    <span class="tok-keyword">if</span> <span class="tok-plain">(!disponible)</span> <span class="tok-keyword">return</span><span class="tok-plain">;</span>',
+                    '    <span class="tok-func">alAgregarAlCarrito</span><span class="tok-plain">(nombre);</span>',
+                    '    <span class="tok-func">setAgregado</span><span class="tok-plain">(</span><span class="tok-prop">true</span><span class="tok-plain">);</span>',
+                    '  <span class="tok-plain">}</span>'
+                ]
+            },
+            {
+                badge: 'Bloque 6 · Líneas 27–32',
+                title: 'Renderizado de salida y cierre',
+                description: 'Devuelve la representación visual interpolando el nombre del producto, formateando el precio a pesos colombianos (es-CO / COP) mediante toLocaleString y alternando la etiqueta del botón según el estado agregado.',
+                spacerAfter: false,
+                lines: [
+                    '  <span class="tok-keyword">return</span> <span class="tok-plain">(</span>',
+                    '    <span class="tok-plain">### {nombre}</span>',
+                    '    <span class="tok-plain">{precio.</span><span class="tok-func">toLocaleString</span><span class="tok-plain">(</span><span class="tok-string">"es-CO"</span><span class="tok-plain">, {</span> <span class="tok-prop">style</span><span class="tok-plain">:</span> <span class="tok-string">"currency"</span><span class="tok-plain">,</span> <span class="tok-prop">currency</span><span class="tok-plain">:</span> <span class="tok-string">"COP"</span> <span class="tok-plain">})}</span>',
+                    '    <span class="tok-plain">{agregado ?</span> <span class="tok-string">"Agregado"</span> <span class="tok-plain">:</span> <span class="tok-string">"Agregar al carrito"</span><span class="tok-plain">}</span>',
+                    '  <span class="tok-plain">);</span>',
+                    '<span class="tok-plain">}</span>'
+                ]
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * RENDERIZADO E INTERACCIÓN CON EL CURSOR
+         * ============================================================================
+         */
+        const codeWrapper = document.getElementById('codeWrapper');
+        const blocksContainer = document.getElementById('codeBlocksContainer');
+        const tooltip = document.getElementById('cursorTooltip');
+        const tooltipBadge = document.getElementById('tooltipBadge');
+        const tooltipTitle = document.getElementById('tooltipTitle');
+        const tooltipDescription = document.getElementById('tooltipDescription');
+
+        let activeBlockElement = null;
+
+        function renderCodeBlocks() {
+            blocksContainer.innerHTML = '';
+
+            codeBlocksData.forEach((block, index) => {
+                // Contenedor del bloque interactivo
+                const blockEl = document.createElement('div');
+                blockEl.className = 'code-block px-3 py-1.5 cursor-default';
+                blockEl.dataset.index = index;
+
+                // Líneas internas del bloque
+                block.lines.forEach(lineHtml => {
+                    const pre = document.createElement('pre');
+                    pre.className = 'm-0 whitespace-pre font-inherit min-h-[1.68em]';
+                    pre.innerHTML = lineHtml;
+                    blockEl.appendChild(pre);
+                });
+
+                // Eventos de puntero para sombreado y actualización del tooltip
+                blockEl.addEventListener('pointerenter', (e) => {
+                    activateBlock(blockEl, block);
+                    if (e.pointerType === 'mouse') {
+                        positionTooltip(e.clientX, e.clientY);
+                    }
+                });
+
+                blockEl.addEventListener('pointermove', (e) => {
+                    if (e.pointerType === 'mouse') {
+                        positionTooltip(e.clientX, e.clientY);
+                    }
+                });
+
+                // Soporte táctil/clic para dispositivos móviles o tablets
+                blockEl.addEventListener('click', (e) => {
+                    activateBlock(blockEl, block);
+                    const rect = blockEl.getBoundingClientRect();
+                    const x = e.clientX || (rect.left + rect.width / 2);
+                    const y = e.clientY || (rect.top + rect.height / 2);
+                    positionTooltip(x, y);
+                });
+
+                blocksContainer.appendChild(blockEl);
+
+                // Espacio en blanco exacto entre bloques tal como en el código original
+                if (block.spacerAfter) {
+                    const spacer = document.createElement('div');
+                    spacer.className = 'h-[1.68em] select-none';
+                    spacer.setAttribute('aria-hidden', 'true');
+                    blocksContainer.appendChild(spacer);
+                }
+            });
+        }
+
+        function activateBlock(element, blockData) {
+            if (activeBlockElement && activeBlockElement !== element) {
+                activeBlockElement.classList.remove('is-active');
+            }
+            activeBlockElement = element;
+            element.classList.add('is-active');
+            codeWrapper.classList.add('has-hover');
+
+            tooltipBadge.textContent = blockData.badge;
+            tooltipTitle.textContent = blockData.title;
+            tooltipDescription.textContent = blockData.description;
+            tooltip.classList.add('visible');
+            tooltip.setAttribute('aria-hidden', 'false');
+        }
+
+        function deactivateAllBlocks() {
+            if (activeBlockElement) {
+                activeBlockElement.classList.remove('is-active');
+                activeBlockElement = null;
+            }
+            codeWrapper.classList.remove('has-hover');
+            tooltip.classList.remove('visible');
+            tooltip.setAttribute('aria-hidden', 'true');
+        }
+
+        /**
+         * Calcula la posición óptima del tooltip respecto al cursor,
+         * garantizando que nunca se desborde por ninguno de los 4 bordes de la ventana.
+         */
+        function positionTooltip(clientX, clientY) {
+            const offset = 18;
+            const margin = 12;
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+
+            // Medir dimensiones actuales del tooltip
+            const tipRect = tooltip.getBoundingClientRect();
+            const tipWidth = tipRect.width || 320;
+            const tipHeight = tipRect.height || 120;
+
+            // Posición horizontal preferida: a la derecha del cursor
+            let left = clientX + offset;
+            // Si se sale por la derecha, ubicarlo a la izquierda del cursor
+            if (left + tipWidth + margin > viewportWidth) {
+                left = clientX - tipWidth - offset;
+            }
+            // Asegurar límite mínimo izquierdo y máximo derecho
+            left = Math.max(margin, Math.min(left, viewportWidth - tipWidth - margin));
+
+            // Posición vertical preferida: ligeramente debajo del cursor
+            let top = clientY + offset;
+            // Si se sale por abajo (incluyendo la zona de la píldora inferior), ubicarlo arriba del cursor
+            if (top + tipHeight + margin > viewportHeight) {
+                top = clientY - tipHeight - offset;
+            }
+            // Asegurar límite mínimo superior y máximo inferior
+            top = Math.max(margin, Math.min(top, viewportHeight - tipHeight - margin));
+
+            tooltip.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+        }
+
+        // Ocultar tooltip y restaurar opacidad al salir del área del código
+        blocksContainer.addEventListener('pointerleave', (e) => {
+            if (e.pointerType === 'mouse') {
+                deactivateAllBlocks();
+            }
+        });
+
+        // Ocultar tooltip al tocar fuera en pantallas táctiles
+        document.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'mouse' && !blocksContainer.contains(e.target)) {
+                deactivateAllBlocks();
+            }
+        });
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', renderCodeBlocks);
+    </script>
+</body>
+</html>
